@@ -35,6 +35,7 @@ jobs:
           useConfigFile: true
           configFilePath: GitVersion.yml
   - job: pack
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
     dependsOn: versioning
     steps:
       - task: UseDotNet@2
