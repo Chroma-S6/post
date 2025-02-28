@@ -1,4 +1,6 @@
-using Post.Api.Extensions;
+using Common;
+using Post.Data.Extensions;
+using Post.UseCases.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,8 +10,9 @@ builder.Services.Configure<PostgresOptions>(builder.Configuration.GetSection(Pos
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddAutoMapper(typeof(Program), typeof(IServiceCollection),
-    typeof(UseCases.Extensions.IServiceCollectionExtension));
+builder.Services.AddData().AddLogic();
+builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),
+    typeof(Post.UseCases.Extensions.IServiceCollectionExtension));
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

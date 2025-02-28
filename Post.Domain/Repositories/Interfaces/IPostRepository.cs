@@ -4,8 +4,10 @@ namespace Post.Domain.Repositories.Interfaces;
 
 public interface IPostRepository
 {
-    public Task<Guid> CreatePost(PostEntity entity);
-    public Task<bool> UpdatePost(PostEntity entity);
-    public Task<bool> DeletePost(PostEntity entity);
-
+    Task<Guid?> CreatePost(PostEntity entity);
+    Task<bool> UploadPost(PostEntity entity);
+    Task<bool> UpdatePost(PostEntity entity);
+    Task<bool> DeletePost(PostEntity entity);
+    Task<PostEntity?> GetPostsById(Guid id);
+    Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset);
 }

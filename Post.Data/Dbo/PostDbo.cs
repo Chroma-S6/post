@@ -7,4 +7,5 @@ public class PostDbo
     public IEnumerable<Uri> MediaContent { get; set; }
     public PostDbo? OwnerUserId { get; set; }
     public DateTime Created { get; set; }
+    public ICollection<string>? Tags {get; set;}
 }

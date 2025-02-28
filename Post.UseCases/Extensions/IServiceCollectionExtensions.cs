@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Post.UseCases.Features.GetPostById;
 
 namespace Post.UseCases.Extensions;
 
