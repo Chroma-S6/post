@@ -33,12 +33,17 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
         return await context.Posts.Where(x => x.Id == entity.Id).ExecuteDeleteAsync() == 1;
     }
 
-    public async Task<PostEntity?> GetPostsById(Guid id)
+    public async Task<PostEntity?> GetPostById(Guid id)
     {
-        var post = await context.Posts
-            .Where(p => p.Id == id)
-            .FirstOrDefaultAsync();
-        return mapper.Map<PostEntity>(post);
+        var project = await context.Posts.Where(p => p.Id == id)
+            .Include(p => p.Tags)
+            .FirstOrDefaultAsync(p => p.Id == id);;
+        return mapper.Map<PostEntity>(project);
+    }
+
+    public async Task<IEnumerable<PostEntity>> GetPostsById(IEnumerable<Guid> ids)
+    {
+        throw new NotImplementedException();
     }
 
     public async Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset)

@@ -10,4 +10,8 @@
       <Folder Include="Events\" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Common" Version="0.2.0" />
+    </ItemGroup>
+
 </Project>
