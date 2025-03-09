@@ -7,16 +7,18 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Mappings\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <PackageReference Include="AutoMapper" Version="14.0.0" />
       <PackageReference Include="MediatR" Version="12.4.1" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\Post.Domain\Post.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Features\CreatePost\" />
+      <Folder Include="Features\DeletePost\" />
+      <Folder Include="Features\UpdatePost\" />
     </ItemGroup>
 
 </Project>
