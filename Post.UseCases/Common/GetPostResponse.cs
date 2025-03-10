@@ -1,3 +1,3 @@
 ﻿namespace Post.UseCases.Common;
 
-public record GetPostResponse();
+public record GetPostResponse(IEnumerable<GetPostResponse> Entities);

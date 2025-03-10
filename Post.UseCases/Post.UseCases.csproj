@@ -17,7 +17,6 @@
 
     <ItemGroup>
       <Folder Include="Features\CreatePost\" />
-      <Folder Include="Features\DeletePost\" />
       <Folder Include="Features\UpdatePost\" />
     </ItemGroup>
 

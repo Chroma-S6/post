@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Post.UseCases.Features.GetPostById;
+using Post.UseCases.Features.GetPosts;
 
 namespace Post.Api.Controllers;
 [ApiController]
@@ -9,7 +10,7 @@ namespace Post.Api.Controllers;
 public class PostController(IMediator mediator) : ControllerBase
 {
     [HttpGet("{id:guid}")]
-    public async Task<GetPostByIdResponse> GetPostById([FromRoute] Guid id)
+    public async Task<ActionResult<GetPostByIdResponse>> GetPostById([FromRoute] Guid id)
     {
         var response = await mediator.Send(new GetPostByIdRequest(id));
         return response.FailureType switch
@@ -19,5 +20,11 @@ public class PostController(IMediator mediator) : ControllerBase
             FailureType.User => BadRequest(response.FailureReason ?? "Bad request."),
             _ => StatusCode(500, response.FailureReason ?? "Internal server error.")
         };
+    }
+
+    [HttpGet("")]
+    public Task<ActionResult<GetPostByIdResponse>> GetPosts([FromQuery] int? limit, [FromQuery] int? offset)
+    {
+        var response = mediator.Send(new GetPostsRequest(limit, offset));
     }
 }
