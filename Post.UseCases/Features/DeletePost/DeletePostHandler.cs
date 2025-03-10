@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Common;
+using Common.Authentication;
 using MediatR;
 using Post.Domain.Repositories.Interfaces;
 
@@ -11,7 +12,7 @@ public class DeletePostHandler(
     IAuthenticationUtility authenticationUtility)
     : IRequestHandler<DeletePostRequest, DeletePostResponse>
 {
-    public async Task<DeletePostResponse> Handle(DeleteProjectRequest request, CancellationToken cancellationToken)
+    public async Task<DeletePostResponse> Handle(DeletePostRequest request, CancellationToken cancellationToken)
     {
         var post = await postRepository.GetPostById(request.Id);
 

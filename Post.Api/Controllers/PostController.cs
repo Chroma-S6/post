@@ -22,9 +22,14 @@ public class PostController(IMediator mediator) : ControllerBase
         };
     }
 
-    [HttpGet("")]
-    public Task<ActionResult<GetPostByIdResponse>> GetPosts([FromQuery] int? limit, [FromQuery] int? offset)
+    [HttpGet]
+    public async Task<ActionResult<GetPostByIdResponse>> GetPosts([FromQuery] int? limit, [FromQuery] int? offset)
     {
-        var response = mediator.Send(new GetPostsRequest(limit, offset));
+        var response = await mediator.Send(new GetPostsRequest(limit ?? 10, offset ?? 0));
+        return response.FailureType switch
+        {
+            null => Ok(response),
+            _ => StatusCode(500, response.FailureReason ?? response.FailureType.ToString())
+        };
     }
 }

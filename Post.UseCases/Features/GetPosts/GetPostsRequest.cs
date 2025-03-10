@@ -1,6 +1,5 @@
 ﻿using MediatR;
-using Post.UseCases.Features.GetPostById;
 
 namespace Post.UseCases.Features.GetPosts;
 
-public record GetPostsRequest(Guid Id): IRequest<GetPostByIdResponse>;
+public record GetPostsRequest(int Limit, int Offset) : IRequest<GetPostsResponse>;

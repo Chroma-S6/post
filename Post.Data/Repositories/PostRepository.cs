@@ -28,9 +28,9 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
                 .SetProperty(y => y.TextContent, entity.TextContent)) >= 1;
     }
 
-    public async Task<bool> DeletePost(PostEntity entity)
+    public async Task<bool> DeletePost(Guid id)
     {
-        return await context.Posts.Where(x => x.Id == entity.Id).ExecuteDeleteAsync() == 1;
+        return await context.Posts.Where(x => x.Id == id).ExecuteDeleteAsync() == 1;
     }
 
     public async Task<PostEntity?> GetPostById(Guid id)
@@ -43,7 +43,12 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
 
     public async Task<IEnumerable<PostEntity>> GetPostsById(IEnumerable<Guid> ids)
     {
-        throw new NotImplementedException();
+        var posts = await context.Posts
+            .Where(p => ids.Contains(p.Id))
+            .Select(x => mapper.Map<PostEntity>(x))
+            .ToListAsync();
+
+        return mapper.Map<IEnumerable<PostEntity>>(posts);
     }
 
     public async Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset)

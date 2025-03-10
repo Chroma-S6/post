@@ -15,9 +15,4 @@
       <ProjectReference Include="..\Post.Domain\Post.Domain.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Features\CreatePost\" />
-      <Folder Include="Features\UpdatePost\" />
-    </ItemGroup>
-
 </Project>
