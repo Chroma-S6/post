@@ -11,7 +11,10 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Common" Version="0.2.1" />
+      <PackageReference Include="Common" Version="0.4.2" />
+      <PackageReference Include="MassTransit" Version="8.3.7" />
+      <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.7" />
+      <PackageReference Include="RabbitMQ.Client" Version="7.1.1" />
     </ItemGroup>
 
 </Project>

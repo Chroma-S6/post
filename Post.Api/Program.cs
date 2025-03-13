@@ -1,4 +1,6 @@
 using Common;
+using Common.Authentication;
+using MassTransit;
 using Post.Data.Extensions;
 using Post.UseCases.Extensions;
 
@@ -9,7 +11,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<PostgresOptions>(builder.Configuration.GetSection(PostgresOptions.Key));
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddMassTransit(x =>
+{
+    x.AddConsumer<MyConsumer>();
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        // transport, middleware, other configuration
+
+        cfg.ConfigureEndpoints(context);
+    });
+});
 builder.Services.AddSwaggerGen();
+//TODO: Add when clerk is implemented
+//builder.Services.AddIdentityServices(builder.Environment.IsDevelopment());
 builder.Services.AddData().AddLogic();
 builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),
     typeof(Post.UseCases.Extensions.IServiceCollectionExtension));
