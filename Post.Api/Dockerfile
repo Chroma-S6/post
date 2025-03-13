@@ -1,13 +1,16 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+﻿FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["Post.Api/Post.Api.csproj", "Post.Api/"]
+COPY ["Post.Data/Post.Data.csproj", "Post.Data/"]
+COPY ["Post.UseCases/Post.UseCases.csproj", "Post.UseCases/"]
+COPY ["Post.Domain/Post.Domain.csproj", "Post.Domain/"]
 RUN dotnet restore "Post.Api/Post.Api.csproj"
 COPY . .
 WORKDIR "/src/Post.Api"
