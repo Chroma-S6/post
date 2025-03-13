@@ -41,7 +41,7 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
         return mapper.Map<PostEntity>(project);
     }
 
-    public async Task<IEnumerable<PostEntity>> GetPostsById(IEnumerable<Guid> ids)
+    public async Task<IEnumerable<PostEntity>> GetPostsByIds(IEnumerable<Guid> ids)
     {
         var posts = await context.Posts
             .Where(p => ids.Contains(p.Id))
