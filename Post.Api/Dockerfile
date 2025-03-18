@@ -4,17 +4,16 @@ WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS dev
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["Post.Api/Post.Api.csproj", "Post.Api/"]
+COPY ["Post.Contract/Post.Contract.csproj", "Post.Contract/"]
 COPY ["Post.Data/Post.Data.csproj", "Post.Data/"]
 COPY ["Post.UseCases/Post.UseCases.csproj", "Post.UseCases/"]
 COPY ["Post.Domain/Post.Domain.csproj", "Post.Domain/"]
 RUN dotnet restore "Post.Api/Post.Api.csproj"
 COPY . .
-
-FROM dev AS build
-ARG BUILD_CONFIGURATION=Release
 WORKDIR "/src/Post.Api"
 RUN dotnet build "Post.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
@@ -26,5 +25,3 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "Post.Api.dll"]
-
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS dev

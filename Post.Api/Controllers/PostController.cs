@@ -6,7 +6,7 @@ using Post.UseCases.Features.GetPosts;
 
 namespace Post.Api.Controllers;
 [ApiController]
-[Route("api/post")]
+[Route("/api/post")]
 public class PostController(IMediator mediator) : ControllerBase
 {
     [HttpGet("{id:guid}")]

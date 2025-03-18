@@ -11,7 +11,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Common" Version="0.2.1" />
+      <PackageReference Include="Common" Version="0.5.4" />
     </ItemGroup>
 
 </Project>

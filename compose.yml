@@ -1,0 +1,18 @@
+services:
+  post:
+    build:
+      context: .
+      dockerfile: Post.Api/Dockerfile
+    develop:
+      watch:
+        - action: rebuild
+          path: .
+          ignore:
+            - ./.git/
+            - "**/bin"
+            - "**/obj"
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "3001:8080"
