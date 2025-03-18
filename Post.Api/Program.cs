@@ -1,4 +1,5 @@
 using Common;
+using Common.Authentication;
 using Post.Data.Extensions;
 using Post.UseCases.Extensions;
 
@@ -10,6 +11,7 @@ builder.Services.Configure<PostgresOptions>(builder.Configuration.GetSection(Pos
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddIdentityServices(builder.Environment.IsDevelopment());
 builder.Services.AddData().AddLogic();
 builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),
     typeof(Post.UseCases.Extensions.IServiceCollectionExtension));
