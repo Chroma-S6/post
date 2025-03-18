@@ -1,4 +1,4 @@
-﻿using Common.Validation;
+using Common.Validation;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Post.UseCases.Common;

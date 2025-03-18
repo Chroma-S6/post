@@ -24,7 +24,6 @@ builder.Services.AddMassTransit(x =>
     });
 });
 builder.Services.AddSwaggerGen();
-//TODO: Add when clerk is implemented
 builder.Services.AddIdentityServices(builder.Environment.IsDevelopment());
 builder.Services.AddData().AddLogic();
 builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),

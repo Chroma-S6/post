@@ -10,7 +10,7 @@ using Post.UseCases.Features.UpdatePost;
 
 namespace Post.Api.Controllers;
 [ApiController]
-[Route("api/post")]
+[Route("/api/post")]
 public class PostController(IMediator mediator) : ControllerBase
 {
     [HttpGet("{id:guid}")]
