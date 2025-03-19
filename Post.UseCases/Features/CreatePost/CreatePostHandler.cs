@@ -17,28 +17,23 @@ public class CreatePostHandler(
 {
     public async Task<CreatePostResponse> Handle(CreatePostRequest request, CancellationToken cancellationToken)
     {
-        var response =  await validator.ValidateAsync(request, cancellationToken);
-        if (!response.IsValid)
+        var validationResponse = await validator.ValidateAsync(request, cancellationToken);
+        if (!validationResponse.IsValid)
         {
-            return new CreatePostResponse(FailureType.User, response.ToString());
+            return new CreatePostResponse(FailureType.User, validationResponse.Errors.Select(e => e.ErrorMessage));
         }
-        var oldPost = await postRepository.GetPostById(request.Id);
 
-        if (!authenticationUtility.TryGetUserId(out var userId) || oldPost?.OwnerUserId != userId)
-            return new CreatePostResponse(FailureType.User, "No user found.");
+        if (!authenticationUtility.TryGetUserId(out var userId))
+            return new CreatePostResponse(FailureType.User, ["No user found."]);
 
         var post = mapper.Map<PostEntity>(request);
 
-        post = post with
-        {
-            OwnerUserId = userId!.Value,
-        };
+        post.OwnerUserId = userId!;
 
         var postId = await postRepository.CreatePost(post);
 
         if (!postId.HasValue)
-            return new CreatePostResponse(FailureType.Server,
-                "Database failure");
+            return new CreatePostResponse(FailureType.Server, ["Database failure"]);
 
         return new CreatePostResponse();
     }

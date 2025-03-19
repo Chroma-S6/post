@@ -10,7 +10,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.Configure<PostgresOptions>(builder.Configuration.GetSection(PostgresOptions.Key));
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddMassTransit(x =>
@@ -25,7 +24,9 @@ builder.Services.AddMassTransit(x =>
 });
 builder.Services.AddSwaggerGen();
 builder.Services.AddIdentityServices(builder.Environment.IsDevelopment());
-builder.Services.AddData().AddLogic();
+builder.Services
+    .AddData(builder.Configuration, builder.Environment.IsDevelopment())
+    .AddLogic();
 builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),
     typeof(Post.UseCases.Extensions.IServiceCollectionExtension));
 var app = builder.Build();

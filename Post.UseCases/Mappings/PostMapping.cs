@@ -6,9 +6,9 @@ using Post.UseCases.Features.GetPostById;
 
 namespace Post.UseCases.Mappings;
 
-public class PostMappings : Profile
+public class PostMapping : Profile
 {
-    public PostMappings()
+    public PostMapping()
     {
         CreateMap<PostEntity, GetPostByIdResponse>();
         CreateMap<PostEntity, GetPostResponse>();

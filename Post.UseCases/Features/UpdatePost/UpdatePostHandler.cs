@@ -22,10 +22,7 @@ public class UpdatePostHandler(
 
         var post = mapper.Map<PostEntity>(request);
 
-        post = post with
-        {
-            OwnerUserId = userId!.Value,
-        };
+        post.OwnerUserId = userId!;
 
         if (!await postRepository.UpdatePost(post))
             return new UpdatePostResponse(FailureType.Server,

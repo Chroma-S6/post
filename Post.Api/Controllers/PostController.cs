@@ -44,7 +44,7 @@ public class PostController(IMediator mediator) : ControllerBase
         return response.FailureType switch
         {
             null => Ok(response),
-            FailureType.User => BadRequest(response.FailureReason ?? "Bad request."),
+            FailureType.User => BadRequest(response),
             _ => StatusCode(500, response)
         };
     }
