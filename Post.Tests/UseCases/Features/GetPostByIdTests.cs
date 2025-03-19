@@ -1,0 +1,69 @@
+﻿using AutoMapper;
+using Common;
+using Moq;
+using Post.Domain.Entities;
+using Post.Domain.Repositories.Interfaces;
+using Post.UseCases.Features.GetPostById;
+using Post.UseCases.Mappings;
+
+namespace Post.Tests.UseCases.Features;
+
+public class GetPostByIdTests
+{
+    private GetPostByIdHandler _handler;
+    private readonly Mock<IPostRepository> _postRepositoryMock;
+    private readonly IMapper _mapper;
+
+    public GetPostByIdTests()
+    {
+        var config = new MapperConfiguration(cfg => { cfg.AddProfile<PostMapping>(); });
+        _mapper = new Mapper(config);
+        _postRepositoryMock = new Mock<IPostRepository>();
+        _handler = new GetPostByIdHandler(_postRepositoryMock.Object, _mapper);
+    }
+
+    [Fact]
+    public async Task GetPostById_PostNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        var request = new GetPostByIdRequest(Guid.NewGuid());
+        _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
+            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(null));
+
+        // Act
+        var response = await _handler.Handle(request, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(FailureType.NotFound, response.FailureType);
+        Assert.Equal("Post not found", response.FailureReason);
+    }
+
+    [Fact]
+    public async Task GetPostById_Success_ReturnsPost()
+    {
+        // Arrange
+        var postId = Guid.NewGuid();
+        var post = new PostEntity
+        {
+            Id = postId,
+            TextContent = "Test Content",
+            OwnerUserId = "RandomUserId"
+        };
+
+        _postRepositoryMock.Setup(x => x.GetPostById(postId))
+            .ReturnsAsync(post);
+
+        var request = new GetPostByIdRequest(postId);
+
+        // Act
+        var response = await _handler.Handle(request, CancellationToken.None);
+
+        // Assert
+        Assert.Null(response.FailureType);
+        Assert.Null(response.FailureReason);
+        Assert.NotNull(response.Entity);
+        Assert.Equal(postId, response.Entity.Id);
+        Assert.Equal("Test Content", response.Entity.TextContent);
+        Assert.Equal("RandomUserId", response.Entity.OwnerUserId);
+    }
+}
