@@ -17,7 +17,7 @@ public class DeletePostHandler(
         var post = await postRepository.GetPostById(request.Id);
 
         if (!authenticationUtility.TryGetUserId(out var userId) || post?.OwnerUserId != userId!)
-            return new DeletePostResponse(FailureType.User, "No user found.");
+            return new DeletePostResponse(FailureType.NotFound, "Post not found");
 
         if (!await postRepository.DeletePost(request.Id))
             return new DeletePostResponse(FailureType.Server, "Database failure");
