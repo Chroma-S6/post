@@ -1,8 +1,11 @@
+using System.Runtime.CompilerServices;
 using Common;
 using Common.Authentication;
 using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using Post.Contract;
 using Post.Data.Consumers;
+using Post.Data.DbContext;
 using Post.Data.Extensions;
 using Post.UseCases.Extensions;
 
@@ -30,6 +33,12 @@ builder.Services
 builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),
     typeof(Post.UseCases.Extensions.IServiceCollectionExtension));
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

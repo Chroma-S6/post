@@ -35,8 +35,9 @@ namespace Post.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<Guid?>("OwnerUserIdId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("OwnerUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.PrimitiveCollection<string[]>("Tags")
                         .HasMaxLength(30)
@@ -48,18 +49,7 @@ namespace Post.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerUserIdId");
-
                     b.ToTable("Posts");
-                });
-
-            modelBuilder.Entity("Post.Data.Dbo.PostDbo", b =>
-                {
-                    b.HasOne("Post.Data.Dbo.PostDbo", "OwnerUserId")
-                        .WithMany()
-                        .HasForeignKey("OwnerUserIdId");
-
-                    b.Navigation("OwnerUserId");
                 });
 #pragma warning restore 612, 618
         }
