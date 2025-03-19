@@ -6,7 +6,6 @@ namespace Post.UseCases.Features.CreatePost;
 
 public record CreatePostRequest(Guid Id, string TextContent): IRequest<CreatePostResponse>;
 
-//TODO: Implement the other validators based on this template
 public class CreatePostRequestValidator : AbstractValidator<CreatePostRequest>
 {
     public CreatePostRequestValidator()
