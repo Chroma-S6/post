@@ -12,6 +12,7 @@ COPY ["Post.Contract/Post.Contract.csproj", "Post.Contract/"]
 COPY ["Post.Data/Post.Data.csproj", "Post.Data/"]
 COPY ["Post.UseCases/Post.UseCases.csproj", "Post.UseCases/"]
 COPY ["Post.Domain/Post.Domain.csproj", "Post.Domain/"]
+COPY ["nuget.config", "nuget.config"]
 RUN dotnet restore "Post.Api/Post.Api.csproj"
 COPY . .
 WORKDIR "/src/Post.Api"

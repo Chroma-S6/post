@@ -1,5 +1,8 @@
 using Common;
 using Common.Authentication;
+using MassTransit;
+using Post.Contract;
+using Post.Data.Consumers;
 using Post.Data.Extensions;
 using Post.UseCases.Extensions;
 
@@ -10,6 +13,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<PostgresOptions>(builder.Configuration.GetSection(PostgresOptions.Key));
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddMassTransit(x =>
+{
+    x.AddConsumer<PostCreatedConsumer>();
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        // transport, middleware, other configuration
+
+        cfg.ConfigureEndpoints(context);
+    });
+});
 builder.Services.AddSwaggerGen();
 builder.Services.AddIdentityServices(builder.Environment.IsDevelopment());
 builder.Services.AddData().AddLogic();
@@ -24,6 +37,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+app.MapControllers();
 
 app.Run();

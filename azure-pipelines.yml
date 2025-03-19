@@ -1,7 +1,7 @@
 trigger:
   - main
   - dev
-  - feature/*
+  - feat/*
 
 pool: "Default"
 

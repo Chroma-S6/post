@@ -1,3 +1,4 @@
+using Common.Validation;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Post.UseCases.Common;
@@ -12,7 +13,7 @@ public static class IServiceCollectionExtension
         collection.AddMediatR(configuration =>
         {
             configuration.RegisterServicesFromAssemblyContaining<GetPostByIdHandler>();
-            //configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         collection.AddValidatorsFromAssemblyContaining<GetPostResponse>();
         return collection;
