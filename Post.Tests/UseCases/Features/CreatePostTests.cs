@@ -37,7 +37,8 @@ public class CreatePostTests
         var response = await _handler.Handle(request, CancellationToken.None);
 
         Assert.Equal(FailureType.User, response.FailureType);
-        Assert.Contains("The length of 'Text Content' must be 2200 characters or fewer. You entered 2201 characters.", response.FailureReasons ?? []);
+        Assert.Contains("The length of 'Text Content' must be 2200 characters or fewer. You entered 2201 characters.",
+            response.FailureReasons ?? []);
     }
 
     [Fact]
