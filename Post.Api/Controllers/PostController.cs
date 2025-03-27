@@ -1,5 +1,6 @@
 ﻿using Common;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Post.UseCases.Features.CreatePost;
 using Post.UseCases.Features.DeletePost;
@@ -20,9 +21,9 @@ public class PostController(IMediator mediator) : ControllerBase
         return response.FailureType switch
         {
             null => Ok(response),
-            FailureType.NotFound => NotFound(response.FailureReason ?? "Post not found."),
-            FailureType.User => BadRequest(response.FailureReason ?? "Bad request."),
-            _ => StatusCode(500, response.FailureReason ?? "Internal server error.")
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
+            _ => StatusCode(500, response)
         };
     }
 
@@ -33,7 +34,7 @@ public class PostController(IMediator mediator) : ControllerBase
         return response.FailureType switch
         {
             null => Ok(response),
-            _ => StatusCode(500, response.FailureReason ?? response.FailureType.ToString())
+            _ => StatusCode(500, response)
         };
     }
 
@@ -57,7 +58,7 @@ public class PostController(IMediator mediator) : ControllerBase
         return response.FailureType switch
         {
             null => Ok(response),
-            FailureType.User => BadRequest(response.FailureReason ?? "Bad request."),
+            FailureType.User => BadRequest(response),
             _ => StatusCode(500, response)
         };
     }
@@ -80,7 +81,7 @@ public class PostController(IMediator mediator) : ControllerBase
         return response.FailureType switch
         {
             null => Ok(response),
-            _ => StatusCode(500, response.FailureReason ?? response.FailureType.ToString())
+            _ => StatusCode(500, response)
         };
     }
 }

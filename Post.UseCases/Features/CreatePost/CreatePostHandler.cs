@@ -29,10 +29,9 @@ public class CreatePostHandler(
         var post = mapper.Map<PostEntity>(request);
 
         post.OwnerUserId = userId!;
+        post.Created = new DateTime();
 
-        var postId = await postRepository.CreatePost(post);
-
-        if (!postId.HasValue)
+        if (!await postRepository.CreatePost(post))
             return new CreatePostResponse(FailureType.Server, ["Database failure"]);
 
         return new CreatePostResponse();
