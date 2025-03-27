@@ -35,7 +35,7 @@ public class GetPostByIdTests
 
         // Assert
         Assert.Equal(FailureType.NotFound, response.FailureType);
-        Assert.Equal("Post not found", response.FailureReason);
+        Assert.Contains("Post not found", response.FailureReasons ?? []);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class GetPostByIdTests
 
         // Assert
         Assert.Null(response.FailureType);
-        Assert.Null(response.FailureReason);
+        Assert.Null(response.FailureReasons);
         Assert.NotNull(response.Entity);
         Assert.Equal(postId, response.Entity.Id);
         Assert.Equal("Test Content", response.Entity.TextContent);

@@ -25,7 +25,7 @@ public class CreatePostTests
         _authenticationUtlity = new MockAuthenticationUtility(UserId);
         _postRepositoryMock = new Mock<IPostRepository>();
         _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
-            .Returns<PostEntity>(_ => Task.FromResult<Guid?>(Guid.NewGuid()));
+            .Returns<PostEntity>(_ => Task.FromResult(true));
         _handler = new CreatePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtlity, validator);
     }
 
@@ -70,7 +70,7 @@ public class CreatePostTests
     public async Task CreatePost_DatabaseFailure_ReturnsServerError()
     {
         _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
-            .Returns<PostEntity>(_ => Task.FromResult<Guid?>(null));
+            .Returns<PostEntity>(_ => Task.FromResult(false));
         var request = new CreatePostRequest(Guid.NewGuid(), "Random Text");
 
         var response = await _handler.Handle(request, CancellationToken.None);
@@ -88,6 +88,6 @@ public class CreatePostTests
         var response = await _handler.Handle(request, CancellationToken.None);
 
         Assert.Null(response.FailureType);
-        Assert.Empty(response.FailureReasons ?? []);
+        Assert.Null(response.FailureReasons);
     }
 }
