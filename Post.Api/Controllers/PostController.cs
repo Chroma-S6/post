@@ -38,7 +38,7 @@ public class PostController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<GetPostsResponse>> CreatePost([FromBody] CreatePostRequest request)
+    public async Task<ActionResult<CreatePostResponse>> CreatePost([FromBody] CreatePostRequest request)
     {
         var response = await mediator.Send(request);
         return response.FailureType switch
