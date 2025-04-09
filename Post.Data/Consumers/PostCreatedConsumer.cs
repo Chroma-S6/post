@@ -1,5 +1,4 @@
-﻿using System.Reflection;
-using MassTransit;
+﻿using MassTransit;
 using Post.Contract;
 
 namespace Post.Data.Consumers;

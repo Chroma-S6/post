@@ -1,6 +1,4 @@
-﻿using System.Runtime.InteropServices.JavaScript;
-
-namespace Post.Domain.Entities;
+﻿namespace Post.Domain.Entities;
 
 public class PostEntity
 {

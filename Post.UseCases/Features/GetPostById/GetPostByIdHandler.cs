@@ -6,7 +6,9 @@ using Post.UseCases.Common;
 
 namespace Post.UseCases.Features.GetPostById;
 
-public class GetPostByIdHandler(IPostRepository postRepository, IMapper mapper)
+public class GetPostByIdHandler(
+    IPostRepository postRepository,
+    IMapper mapper)
     : IRequestHandler<GetPostByIdRequest, GetPostByIdResponse>
 {
     public async Task<GetPostByIdResponse> Handle(GetPostByIdRequest request, CancellationToken cancellationToken)

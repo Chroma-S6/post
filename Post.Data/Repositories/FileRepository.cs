@@ -1,7 +1,6 @@
 ﻿using System.Net;
 using Common.Storage;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel;

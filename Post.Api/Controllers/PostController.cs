@@ -1,6 +1,5 @@
 ﻿using Common;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Post.UseCases.Features.CreatePost;
 using Post.UseCases.Features.DeletePost;

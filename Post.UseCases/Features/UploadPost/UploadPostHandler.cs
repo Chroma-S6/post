@@ -1,6 +1,5 @@
 ﻿using Common;
 using Common.Authentication;
-using FluentValidation;
 using MediatR;
 using Post.Domain.Repositories.Interfaces;
 

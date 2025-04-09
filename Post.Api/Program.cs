@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Common.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Post.Data.DbContext;

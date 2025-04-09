@@ -2,7 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using Post.Data.Dbo;
 using Microsoft.Extensions.Options;
-using Post.Data.Extensions;
 
 namespace Post.Data.DbContext;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IOptions<PostgresOptions> settings)
@@ -15,8 +14,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<PostDbo>(builder =>
         {
             builder.HasKey(e => e.Id);
-            builder.Property(e => e.TextContent).HasMaxLength(2200);
-            builder.Property(e => e.Tags).HasMaxLength(30);
+            builder.Property(e => e.TextContent).HasMaxLength(ChromaConstants.MaximumMessageLength);
+            builder.Property(e => e.Tags).HasMaxLength(ChromaConstants.MaximumTagsAmount);
         });
     }
 

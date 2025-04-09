@@ -6,7 +6,6 @@ using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
 using Post.UseCases.Features.CreatePost;
 using Post.UseCases.Mappings;
-using Range = System.Range;
 
 namespace Post.Tests.UseCases.Features;
 
