@@ -11,28 +11,20 @@ namespace Post.UseCases.Features.CreatePost;
 public class CreatePostHandler(
     IPostRepository postRepository,
     IMapper mapper,
-    IAuthenticationUtility authenticationUtility,
-    IValidator<CreatePostRequest> validator)
+    IAuthenticationUtility authenticationUtility)
     : IRequestHandler<CreatePostRequest, CreatePostResponse>
 {
     public async Task<CreatePostResponse> Handle(CreatePostRequest request, CancellationToken cancellationToken)
     {
-        var validationResponse = await validator.ValidateAsync(request, cancellationToken);
-        if (!validationResponse.IsValid)
-        {
-            return new CreatePostResponse(FailureType.User, validationResponse.Errors.Select(e => e.ErrorMessage));
-        }
-
         if (!authenticationUtility.TryGetUserId(out var userId))
             return new CreatePostResponse(FailureType.User, ["No user found."]);
 
         var post = mapper.Map<PostEntity>(request);
 
         post.OwnerUserId = userId!;
+        post.Created = new DateTime();
 
-        var postId = await postRepository.CreatePost(post);
-
-        if (!postId.HasValue)
+        if (!await postRepository.CreatePost(post))
             return new CreatePostResponse(FailureType.Server, ["Database failure"]);
 
         return new CreatePostResponse();

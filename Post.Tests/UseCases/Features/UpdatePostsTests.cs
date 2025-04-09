@@ -40,7 +40,7 @@ public class UpdatePostTests
 
         // Assert
         Assert.Equal(FailureType.User, response.FailureType);
-        Assert.Equal("No user found.", response.FailureReason);
+        Assert.Contains("No user found.", response.FailureReasons ?? []);
         _authenticationUtility.ResetUnauthenticated();
     }
 
@@ -57,7 +57,7 @@ public class UpdatePostTests
 
         // Assert
         Assert.Equal(FailureType.User, response.FailureType);
-        Assert.Equal("No user found.", response.FailureReason);
+        Assert.Contains("No user found.", response.FailureReasons ?? []);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class UpdatePostTests
 
         // Assert
         Assert.Equal(FailureType.User, response.FailureType);
-        Assert.Equal("No user found.", response.FailureReason);
+        Assert.Contains("No user found.", response.FailureReasons ?? []);
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public class UpdatePostTests
 
         // Assert
         Assert.Equal(FailureType.Server, response.FailureType);
-        Assert.Equal("Database failure", response.FailureReason);
+        Assert.Contains("Database failure", response.FailureReasons ?? []);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class UpdatePostTests
 
         // Assert
         Assert.Null(response.FailureType);
-        Assert.Null(response.FailureReason);
+        Assert.Null(response.FailureReasons);
 
         _postRepositoryMock.Verify(x => x.UpdatePost(It.Is<PostEntity>(p =>
             p.Id == postId &&

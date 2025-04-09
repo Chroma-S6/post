@@ -6,11 +6,11 @@ namespace Post.UseCases.Features.GetPostById;
 public record GetPostByIdResponse(
     GetPostResponse? Entity,
     FailureType? FailureType = null,
-    string? FailureReason = null)
-    : BaseResponse(FailureType, FailureReason)
+    IEnumerable<string>? FailureReasons = null)
+    : BaseResponse(FailureType, FailureReasons)
 {
-    public GetPostByIdResponse(FailureType? FailureType = null, string? FailureReason = null)
-        : this(null, FailureType, FailureReason)
+    public GetPostByIdResponse(FailureType? FailureType = null, string? failureReason = null)
+        : this(null, FailureType, [failureReason ?? throw new InvalidOperationException("")])
     {
     }
 }

@@ -1,10 +1,5 @@
-using System.Runtime.CompilerServices;
-using Common;
 using Common.Authentication;
-using MassTransit;
 using Microsoft.EntityFrameworkCore;
-using Post.Contract;
-using Post.Data.Consumers;
 using Post.Data.DbContext;
 using Post.Data.Extensions;
 using Post.UseCases.Extensions;
@@ -14,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddIdentityServices(builder.Environment.IsDevelopment());
+builder.Services.AddIdentityServices(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),
     typeof(Post.UseCases.Extensions.IServiceCollectionExtension));
 builder.Services
@@ -29,10 +24,14 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.UseSwagger();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
     app.UseSwaggerUI();
 }
 else

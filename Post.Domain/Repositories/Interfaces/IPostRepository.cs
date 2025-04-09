@@ -4,7 +4,7 @@ namespace Post.Domain.Repositories.Interfaces;
 
 public interface IPostRepository
 {
-    Task<Guid?> CreatePost(PostEntity entity);
+    Task<bool> CreatePost(PostEntity entity);
     Task<bool> UploadPost(PostEntity entity);
     Task<bool> UpdatePost(PostEntity entity);
     Task<bool> DeletePost(Guid id);

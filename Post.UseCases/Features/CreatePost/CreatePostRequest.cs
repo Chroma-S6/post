@@ -1,6 +1,6 @@
-﻿using FluentValidation;
+﻿using Common;
+using FluentValidation;
 using MediatR;
-using Post.UseCases.Features.DeletePost;
 
 namespace Post.UseCases.Features.CreatePost;
 
@@ -11,6 +11,6 @@ public class CreatePostRequestValidator : AbstractValidator<CreatePostRequest>
     public CreatePostRequestValidator()
     {
         RuleFor(p => p.Id).NotEqual(Guid.Empty).WithMessage("Id cannot be empty");
-        RuleFor(p => p.TextContent).NotEmpty().MaximumLength(2200);
+        RuleFor(p => p.TextContent).NotEmpty().MaximumLength(ChromaConstants.MaximumMessageLength);
     }
 }

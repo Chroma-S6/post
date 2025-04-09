@@ -9,10 +9,10 @@ namespace Post.Data.Repositories;
 
 public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPostRepository
 {
-    public async Task<Guid?> CreatePost(PostEntity entity)
+    public async Task<bool> CreatePost(PostEntity entity)
     {
         context.Posts.Add(mapper.Map<PostDbo>(entity));
-        return await context.SaveChangesAsync() >= 1 ? entity.Id : null;
+        return await context.SaveChangesAsync() >= 1;
     }
 
     public async Task<bool> UploadPost(PostEntity entity)
@@ -36,7 +36,6 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
     public async Task<PostEntity?> GetPostById(Guid id)
     {
         var project = await context.Posts.Where(p => p.Id == id)
-            .Include(p => p.Tags)
             .FirstOrDefaultAsync(p => p.Id == id);;
         return mapper.Map<PostEntity>(project);
     }

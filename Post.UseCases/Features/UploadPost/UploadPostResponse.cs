@@ -6,14 +6,14 @@ public record UploadPostResponse(
     Guid? Id = null,
     string? MediaUrl = null,
     FailureType? FailureType = null,
-    string? FailureReason = null)
-    : BaseResponse(FailureType, FailureReason)
+    IEnumerable<string>? FailureReasons = null)
+    : BaseResponse(FailureType, FailureReasons)
 {
     public UploadPostResponse(string mediaUrl) : this(null, mediaUrl)
     {
     }
 
-    public UploadPostResponse(FailureType? failureType, string? failureReason) : this(null, null, failureType, failureReason)
+    public UploadPostResponse(FailureType? failureType, string? failureReason) : this(null, null, failureType, [failureReason ?? throw new InvalidOperationException("")])
     {
     }
 }

@@ -36,7 +36,7 @@ public class DeletePostTests
         var response = await _handler.Handle(request, CancellationToken.None);
 
         Assert.Equal(FailureType.NotFound, response.FailureType);
-        Assert.Equal("Post not found", response.FailureReason);
+        Assert.Contains("Post not found", response.FailureReasons ?? []);
         _authenticationUtlity.ResetUnauthenticated();
     }
 
@@ -50,7 +50,7 @@ public class DeletePostTests
         var response = await _handler.Handle(request, CancellationToken.None);
 
         Assert.Equal(FailureType.NotFound, response.FailureType);
-        Assert.Equal("Post not found", response.FailureReason);
+        Assert.Contains("Post not found", response.FailureReasons ?? []);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class DeletePostTests
         var response = await _handler.Handle(request, CancellationToken.None);
 
         Assert.Equal(FailureType.NotFound, response.FailureType);
-        Assert.Equal("Post not found", response.FailureReason);
+        Assert.Contains("Post not found", response.FailureReasons ?? []);
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public class DeletePostTests
         var response = await _handler.Handle(request, CancellationToken.None);
 
         Assert.Equal(FailureType.Server, response.FailureType);
-        Assert.Equal("Database failure", response.FailureReason);
+        Assert.Contains("Database failure", response.FailureReasons ?? []);
     }
 
     [Fact]
@@ -112,6 +112,6 @@ public class DeletePostTests
         var response = await _handler.Handle(request, CancellationToken.None);
 
         Assert.Null(response.FailureType);
-        Assert.Null(response.FailureReason);
+        Assert.Null(response.FailureReasons);
     }
 }
