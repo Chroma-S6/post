@@ -68,7 +68,7 @@ public class UpdatePostTests
         var post = new PostEntity
         {
             Id = postId,
-            TextContent = "Original Content",
+            Caption = "Original Content",
             OwnerUserId = "DifferentUserId"
         };
 
@@ -93,7 +93,7 @@ public class UpdatePostTests
         var post = new PostEntity
         {
             Id = postId,
-            TextContent = "Original Content",
+            Caption = "Original Content",
             OwnerUserId = UserId
         };
 
@@ -120,7 +120,7 @@ public class UpdatePostTests
         var post = new PostEntity
         {
             Id = postId,
-            TextContent = "Original Content",
+            Caption = "Original Content",
             OwnerUserId = UserId
         };
 
@@ -138,7 +138,7 @@ public class UpdatePostTests
 
         _postRepositoryMock.Verify(x => x.UpdatePost(It.Is<PostEntity>(p =>
             p.Id == postId &&
-            p.TextContent == "Updated Content" &&
+            p.Caption == "Updated Content" &&
             p.OwnerUserId == UserId)), Times.Once);
     }
 }

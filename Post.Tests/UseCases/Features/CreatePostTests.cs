@@ -29,7 +29,7 @@ public class CreatePostTests
     }
 
     [Fact]
-    public async Task CreatePost_TextContentTooLarge_ReturnsUserError()
+    public async Task CreatePost_CaptionTooLarge_ReturnsUserError()
     {
         var request = new CreatePostRequest(Guid.NewGuid(), String.Concat(Enumerable.Range(0, 2201).Select(_ => "x")));
 

@@ -4,13 +4,13 @@ using MediatR;
 
 namespace Post.UseCases.Features.CreatePost;
 
-public record CreatePostRequest(Guid Id, string TextContent): IRequest<CreatePostResponse>;
+public record CreatePostRequest(Guid Id, string Caption): IRequest<CreatePostResponse>;
 
 public class CreatePostRequestValidator : AbstractValidator<CreatePostRequest>
 {
     public CreatePostRequestValidator()
     {
         RuleFor(p => p.Id).NotEqual(Guid.Empty).WithMessage("Id cannot be empty");
-        RuleFor(p => p.TextContent).NotEmpty().MaximumLength(ChromaConstants.MaximumMessageLength);
+        RuleFor(p => p.Caption).NotEmpty().MaximumLength(ChromaConstants.MaximumMessageLength);
     }
 }

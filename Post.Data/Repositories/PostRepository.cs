@@ -25,7 +25,7 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
     {
         return await context.Posts.Where(x => x.Id == entity.Id)
             .ExecuteUpdateAsync(x => x
-                .SetProperty(y => y.TextContent, entity.TextContent)) >= 1;
+                .SetProperty(y => y.Caption, entity.Caption)) >= 1;
     }
 
     public async Task<bool> DeletePost(Guid id)

@@ -49,13 +49,13 @@ public class GetPostsByIdsTests
             new()
             {
                 Id = postId1,
-                TextContent = "Test Content 1",
+                Caption = "Test Content 1",
                 OwnerUserId = "User1"
             },
             new()
             {
                 Id = postId2,
-                TextContent = "Test Content 2",
+                Caption = "Test Content 2",
                 OwnerUserId = "User2"
             }
         };
@@ -74,11 +74,11 @@ public class GetPostsByIdsTests
 
         var responseList = response.Entities.ToList();
         Assert.Equal(postId1, responseList[0].Id);
-        Assert.Equal("Test Content 1", responseList[0].TextContent);
+        Assert.Equal("Test Content 1", responseList[0].Caption);
         Assert.Equal("User1", responseList[0].OwnerUserId);
 
         Assert.Equal(postId2, responseList[1].Id);
-        Assert.Equal("Test Content 2", responseList[1].TextContent);
+        Assert.Equal("Test Content 2", responseList[1].Caption);
         Assert.Equal("User2", responseList[1].OwnerUserId);
     }
 
@@ -94,7 +94,7 @@ public class GetPostsByIdsTests
             new()
             {
                 Id = postId1,
-                TextContent = "Test Content 1",
+                Caption = "Test Content 1",
                 OwnerUserId = "User1"
             }
         };
@@ -113,7 +113,7 @@ public class GetPostsByIdsTests
 
         var responseList = response.Entities.ToList();
         Assert.Equal(postId1, responseList[0].Id);
-        Assert.Equal("Test Content 1", responseList[0].TextContent);
+        Assert.Equal("Test Content 1", responseList[0].Caption);
         Assert.Equal("User1", responseList[0].OwnerUserId);
     }
 }

@@ -14,8 +14,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<PostDbo>(builder =>
         {
             builder.HasKey(e => e.Id);
-            builder.Property(e => e.TextContent).HasMaxLength(ChromaConstants.MaximumMessageLength);
-            builder.Property(e => e.Tags).HasMaxLength(ChromaConstants.MaximumTagsAmount);
+            builder.Property(e => e.Caption).HasMaxLength(ChromaConstants.MaximumMessageLength);
         });
     }
 
