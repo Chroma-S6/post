@@ -10,8 +10,11 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddIdentityServices(builder.Configuration, builder.Environment.IsDevelopment());
-builder.Services.AddAutoMapper(typeof(Program), typeof(Post.Data.Extensions.IServiceCollectionExtension),
-    typeof(Post.UseCases.Extensions.IServiceCollectionExtension));
+builder.Services.AddAutoMapper(options =>
+{
+    options.AddProfile<Post.Data.Mappings.PostMapping>();
+    options.AddProfile<Post.UseCases.Mappings.PostMapping>();
+});
 builder.Services
     .AddData(builder.Configuration, builder.Environment.IsDevelopment())
     .AddLogic();

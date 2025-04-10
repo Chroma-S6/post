@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Common;
 using Common.Testing;
+using MassTransit;
 using Moq;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
@@ -15,16 +16,22 @@ public class DeletePostTests
     private DeletePostHandler _handler;
     private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly MockAuthenticationUtility _authenticationUtlity;
+    private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public DeletePostTests()
     {
-        var config = new MapperConfiguration(cfg => { cfg.AddProfile<PostMapping>(); });
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
+            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+        });
         var mapper = new Mapper(config);
         _authenticationUtlity = new MockAuthenticationUtility(UserId);
         _postRepositoryMock = new Mock<IPostRepository>();
+        _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock.Setup(x => x.DeletePost(It.IsAny<Guid>()))
             .Returns<Guid>(_ => Task.FromResult(true));
-        _handler = new DeletePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtlity);
+        _handler = new DeletePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtlity, _publishEndpointMock.Object);
     }
 
     [Fact]

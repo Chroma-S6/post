@@ -12,14 +12,17 @@ public class GetPostByIdTests
 {
     private GetPostByIdHandler _handler;
     private readonly Mock<IPostRepository> _postRepositoryMock;
-    private readonly IMapper _mapper;
 
     public GetPostByIdTests()
     {
-        var config = new MapperConfiguration(cfg => { cfg.AddProfile<PostMapping>(); });
-        _mapper = new Mapper(config);
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
+            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+        });
+        var mapper = new Mapper(config);
         _postRepositoryMock = new Mock<IPostRepository>();
-        _handler = new GetPostByIdHandler(_postRepositoryMock.Object, _mapper);
+        _handler = new GetPostByIdHandler(_postRepositoryMock.Object, mapper);
     }
 
     [Fact]

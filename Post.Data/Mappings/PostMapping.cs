@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Post.Contract.Events;
 using Post.Data.Dbo;
 using Post.Domain.Entities;
 
@@ -10,5 +11,7 @@ public class PostMapping: Profile
     {
         CreateMap<PostDbo, PostEntity>();
         CreateMap<PostEntity, PostDbo>();
+        CreateMap<PostEntity, PostCreated>();
+        CreateMap<PostEntity, PostUpdated>();
     }
 }
