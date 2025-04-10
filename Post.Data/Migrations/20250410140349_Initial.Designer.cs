@@ -12,8 +12,8 @@ using Post.Data.DbContext;
 namespace Post.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250319221445_AddedFeatures")]
-    partial class AddedFeatures
+    [Migration("20250410140349_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -31,8 +31,15 @@ namespace Post.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Caption")
+                        .HasMaxLength(2200)
+                        .HasColumnType("character varying(2200)");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
 
                     b.PrimitiveCollection<string[]>("MediaContent")
                         .IsRequired()
@@ -41,14 +48,6 @@ namespace Post.Data.Migrations
                     b.Property<string>("OwnerUserId")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.PrimitiveCollection<string[]>("Tags")
-                        .HasMaxLength(30)
-                        .HasColumnType("text[]");
-
-                    b.Property<string>("TextContent")
-                        .HasMaxLength(2200)
-                        .HasColumnType("character varying(2200)");
 
                     b.HasKey("Id");
 

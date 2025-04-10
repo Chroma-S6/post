@@ -4,7 +4,6 @@ using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Minio;
-using Post.Data.Consumers;
 using Post.Data.DbContext;
 using Post.Data.Repositories;
 using Post.Domain.Repositories.Interfaces;
@@ -22,7 +21,6 @@ public static class IServiceCollectionExtension
 
         collection.AddMassTransit(x =>
         {
-            x.AddConsumer<PostCreatedConsumer>();
             x.UsingRabbitMq((context, cfg) => cfg.ConfigureEndpoints(context));
         });
 

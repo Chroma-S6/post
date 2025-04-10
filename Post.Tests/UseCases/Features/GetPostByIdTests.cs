@@ -46,7 +46,7 @@ public class GetPostByIdTests
         var post = new PostEntity
         {
             Id = postId,
-            TextContent = "Test Content",
+            Caption = "Test Content",
             OwnerUserId = "RandomUserId"
         };
 
@@ -63,7 +63,7 @@ public class GetPostByIdTests
         Assert.Null(response.FailureReasons);
         Assert.NotNull(response.Entity);
         Assert.Equal(postId, response.Entity.Id);
-        Assert.Equal("Test Content", response.Entity.TextContent);
+        Assert.Equal("Test Content", response.Entity.Caption);
         Assert.Equal("RandomUserId", response.Entity.OwnerUserId);
     }
 }

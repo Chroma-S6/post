@@ -16,26 +16,16 @@ namespace Post.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    TextContent = table.Column<string>(type: "character varying(2200)", maxLength: 2200, nullable: true),
-                    MediaContent = table.Column<string[]>(type: "text[]", nullable: false),
-                    OwnerUserIdId = table.Column<Guid>(type: "uuid", nullable: true),
+                    OwnerUserId = table.Column<string>(type: "text", nullable: false),
                     Created = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Tags = table.Column<string[]>(type: "text[]", maxLength: 30, nullable: true)
+                    Caption = table.Column<string>(type: "character varying(2200)", maxLength: 2200, nullable: true),
+                    MediaContent = table.Column<string[]>(type: "text[]", nullable: false),
+                    IsPublished = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Posts", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Posts_Posts_OwnerUserIdId",
-                        column: x => x.OwnerUserIdId,
-                        principalTable: "Posts",
-                        principalColumn: "Id");
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Posts_OwnerUserIdId",
-                table: "Posts",
-                column: "OwnerUserIdId");
         }
 
         /// <inheritdoc />

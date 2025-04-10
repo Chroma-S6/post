@@ -5,7 +5,7 @@ public class PostDbo
     public Guid Id { get; set; }
     public string OwnerUserId { get; set; }
     public DateTime Created { get; set; }
-    public string? TextContent { get; set; }
+    public string? Caption { get; set; }
     public IEnumerable<Uri> MediaContent { get; set; }
     public bool IsPublished { get; set; }
 }

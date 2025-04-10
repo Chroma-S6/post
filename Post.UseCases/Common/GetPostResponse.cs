@@ -2,7 +2,7 @@
 
 public record GetPostResponse(
     Guid Id,
-    string? TextContent,
+    string Caption,
     IEnumerable<Uri> MediaContent,
     string OwnerUserId,
     DateTime Created,
