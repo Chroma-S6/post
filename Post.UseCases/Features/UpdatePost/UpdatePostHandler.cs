@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using Common;
 using Common.Authentication;
+using MassTransit;
 using MediatR;
+using Post.Contract.Events;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
 
@@ -10,7 +12,8 @@ namespace Post.UseCases.Features.UpdatePost;
 public class UpdatePostHandler(
     IPostRepository postRepository,
     IMapper mapper,
-    IAuthenticationUtility authenticationUtility)
+    IAuthenticationUtility authenticationUtility,
+    IPublishEndpoint publishEndpoint)
     : IRequestHandler<UpdatePostRequest, UpdatePostResponse>
 {
     public async Task<UpdatePostResponse> Handle(UpdatePostRequest request, CancellationToken cancellationToken)
@@ -27,6 +30,8 @@ public class UpdatePostHandler(
         if (!await postRepository.UpdatePost(post))
             return new UpdatePostResponse(FailureType.Server,
                 "Database failure");
+
+        await publishEndpoint.Publish(mapper.Map<PostUpdated>(post), cancellationToken);
 
         return new UpdatePostResponse();
     }
