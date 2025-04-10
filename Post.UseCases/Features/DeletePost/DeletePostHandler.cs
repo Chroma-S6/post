@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using Common;
 using Common.Authentication;
+using MassTransit;
 using MediatR;
+using Post.Contract.Events;
 using Post.Domain.Repositories.Interfaces;
 
 namespace Post.UseCases.Features.DeletePost;
@@ -9,7 +11,8 @@ namespace Post.UseCases.Features.DeletePost;
 public class DeletePostHandler(
     IPostRepository postRepository,
     IMapper mapper,
-    IAuthenticationUtility authenticationUtility)
+    IAuthenticationUtility authenticationUtility,
+    IPublishEndpoint publishEndpoint)
     : IRequestHandler<DeletePostRequest, DeletePostResponse>
 {
     public async Task<DeletePostResponse> Handle(DeletePostRequest request, CancellationToken cancellationToken)
@@ -21,6 +24,9 @@ public class DeletePostHandler(
 
         if (!await postRepository.DeletePost(request.Id))
             return new DeletePostResponse(FailureType.Server, "Database failure");
+
+        await publishEndpoint.Publish(new PostDeleted(request.Id), cancellationToken);
+
         return new DeletePostResponse();
     }
 }

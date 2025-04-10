@@ -7,5 +7,5 @@ public class PostDbo
     public DateTime Created { get; set; }
     public string? TextContent { get; set; }
     public IEnumerable<Uri> MediaContent { get; set; }
-    public ICollection<string>? Tags {get; set;}
+    public bool IsPublished { get; set; }
 }

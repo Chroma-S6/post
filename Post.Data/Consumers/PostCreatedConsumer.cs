@@ -1,5 +1,6 @@
 ﻿using MassTransit;
 using Post.Contract;
+using Post.Contract.Events;
 
 namespace Post.Data.Consumers;
 
