@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Common;
 using Common.Testing;
+using MassTransit;
 using Moq;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
@@ -15,17 +16,23 @@ public class UpdatePostTests
     private UpdatePostHandler _handler;
     private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly MockAuthenticationUtility _authenticationUtility;
-    private readonly IMapper _mapper;
+    private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public UpdatePostTests()
     {
-        var config = new MapperConfiguration(cfg => { cfg.AddProfile<PostMapping>(); });
-        _mapper = new Mapper(config);
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
+            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+        });
+        var mapper = new Mapper(config);
         _authenticationUtility = new MockAuthenticationUtility(UserId);
+        _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock = new Mock<IPostRepository>();
         _postRepositoryMock.Setup(x => x.UpdatePost(It.IsAny<PostEntity>()))
             .ReturnsAsync(true);
-        _handler = new UpdatePostHandler(_postRepositoryMock.Object, _mapper, _authenticationUtility);
+        _handler = new UpdatePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility, _publishEndpointMock.Object);
+
     }
 
     [Fact]
