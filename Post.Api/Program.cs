@@ -1,5 +1,6 @@
 using Common.Authentication;
 using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Metrics;
 using Post.Data.DbContext;
 using Post.Data.Extensions;
 using Post.UseCases.Extensions;
@@ -19,6 +20,21 @@ builder.Services
     .AddData(builder.Configuration, builder.Environment.IsDevelopment())
     .AddLogic();
 
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(builder =>
+    {
+        builder.AddPrometheusExporter();
+
+        builder.AddMeter("Microsoft.AspNetCore.Hosting",
+            "Microsoft.AspNetCore.Server.Kestrel");
+        builder.AddView("http.server.request.duration",
+            new ExplicitBucketHistogramConfiguration
+            {
+                Boundaries = new double[] { 0, 0.005, 0.01, 0.025, 0.05,
+                    0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10 }
+            });
+    });
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -26,6 +42,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await db.Database.MigrateAsync();
 }
+
+app.MapPrometheusScrapingEndpoint();
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -5,7 +5,9 @@ using Post.UseCases.Common;
 
 namespace Post.UseCases.Features.GetPosts;
 
-public class GetProjectsHandler(IPostRepository postRepository, IMapper mapper)
+public class GetProjectsHandler(
+    IPostRepository postRepository,
+    IMapper mapper)
     : IRequestHandler<GetPostsRequest, GetPostsResponse>
 {
     public async Task<GetPostsResponse> Handle(GetPostsRequest request, CancellationToken cancellationToken)
