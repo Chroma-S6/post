@@ -25,27 +25,27 @@ spec:
             - name: Postgres__Host
               valueFrom:
                 secretKeyRef:
-                  name: post-postgres-secret
+                  name: post-postgres-cluster-dev-app
                   key: host
             - name: Postgres__Port
               valueFrom:
                 secretKeyRef:
-                  name: post-postgres-secret
+                  name: post-postgres-cluster-dev-app
                   key: port
             - name: Postgres__Username
               valueFrom:
                 secretKeyRef:
-                  name: post-postgres-secret
+                  name: post-postgres-cluster-dev-app
                   key: username
             - name: Postgres__Password
               valueFrom:
                 secretKeyRef:
-                  name: post-postgres-secret
+                  name: post-postgres-cluster-dev-app
                   key: password
             - name: Postgres__DatabaseName
               valueFrom:
                 secretKeyRef:
-                  name: post-postgres-secret
+                  name: post-postgres-cluster-dev-app
                   key: dbname
             - name: RabbitMQ__Host
               valueFrom:

@@ -8,7 +8,5 @@ spec:
     initdb:
       database: app
       owner: app
-      secret:
-        name: post-postgres-secret
   storage:
     size: 10Gi
