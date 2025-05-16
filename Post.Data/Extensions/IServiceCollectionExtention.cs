@@ -1,4 +1,5 @@
 ﻿using Common;
+using Common.Messaging;
 using Common.Storage;
 using MassTransit;
 using Microsoft.Extensions.Configuration;
@@ -19,10 +20,7 @@ public static class IServiceCollectionExtension
         collection.Configure<PostgresOptions>(configuration.GetSection(PostgresOptions.Key));
         collection.Configure<StorageOptions>(configuration.GetSection(StorageOptions.Key));
 
-        collection.AddMassTransit(x =>
-        {
-            x.UsingRabbitMq((context, cfg) => cfg.ConfigureEndpoints(context));
-        });
+        collection.AddMessaging(configuration);
 
         collection.AddMinio(configureClient => configureClient
             .WithEndpoint(configuration["Storage:Endpoint"], 9000)

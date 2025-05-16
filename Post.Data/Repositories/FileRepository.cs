@@ -33,18 +33,15 @@ public class FileRepository(IMinioClient minioClient, IOptions<StorageOptions> s
         }
     }
 
-    public async Task<string?> UploadFileAsync(IFormFile file, CancellationToken cancellationToken)
+    public async Task<string?> UploadFile(Guid postId,Stream fileStream, string fileContentType, CancellationToken cancellationToken)
     {
         await VerifyBucketsExist();
-        if (file.Length <= 0) return null;
-
         // Generate a unique filename
-        var key = $"posts/{Guid.NewGuid()}_{file.FileName}";
-        // $"posts/{postId}/{filename}"
-
-        using var stream = file.OpenReadStream();
-
+        var key = $"posts/{postId}/{Guid.NewGuid()}";
         var args = new PutObjectArgs()
+            .WithFileName(key)
+            .WithStreamData(fileStream)
+            .WithContentType(fileContentType)
             .WithBucket(_storageOptions.BucketPrefix);
 
         var response = await minioClient.PutObjectAsync(args, cancellationToken);
@@ -52,5 +49,15 @@ public class FileRepository(IMinioClient minioClient, IOptions<StorageOptions> s
         if (response.ResponseStatusCode != HttpStatusCode.OK) return null;
 
         return "";
+    }
+
+    public async Task<IEnumerable<Guid>> GetFiles(Guid postId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<bool> DeleteFile(Guid postId, Guid fileId)
+    {
+        throw new NotImplementedException();
     }
 }

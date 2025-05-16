@@ -27,7 +27,9 @@ public class UploadPostHandler(
         }
 
         // Upload file to S3 storage
-        var mediaUrl = "";//await fileStorageRepository.UploadFileAsync(request.File.OpenReadStream());
+
+        var mediaUrl = await fileStorageRepository.UploadFile(request.Id, request.File.OpenReadStream(),
+            request.File.ContentType, cancellationToken);
         if (string.IsNullOrEmpty(mediaUrl))
         {
             return new UploadPostResponse(FailureType.Server, "File upload failed.");
@@ -36,7 +38,6 @@ public class UploadPostHandler(
         // Update the post’s media content list
         var updatedMediaContent = post.MediaContent.Append(new Uri(mediaUrl)).ToList();
         post.MediaContent = updatedMediaContent;
-
 
 
         var updateSuccess = await postRepository.UpdatePost(post);
