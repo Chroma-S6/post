@@ -1,7 +1,5 @@
 services:
   post:
-    env_file:
-      - .env
     build:
       context: .
       dockerfile: Post.Api/Dockerfile
