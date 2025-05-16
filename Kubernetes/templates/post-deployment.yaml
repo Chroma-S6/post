@@ -52,6 +52,11 @@ spec:
                 secretKeyRef:
                   name: rabbitmq-default-user
                   key: host
+            - name: RabbitMQ__Port
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-default-user
+                  key: port
             - name: RabbitMQ__Username
               valueFrom:
                 secretKeyRef:
