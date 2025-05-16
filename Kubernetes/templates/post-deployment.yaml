@@ -62,7 +62,7 @@ spec:
                 secretKeyRef:
                   name: rabbitmq-default-user
                   key: password
-            - name: JwtProfileFilePath
+            - name: Authentication__JwtProfileFilePath
               value: "/etc/secret/auth/zitadel-jwt-profile.json"
           volumeMounts:
             - name: jwt-volume
