@@ -120,7 +120,7 @@ jobs:
             $(EscapedBranchName)
             $(FullSemVer)
   - job: deployTag
-    condition: variables.IsMainOrDev
+    condition: and(succeeded(), variables.IsMainOrDev)
     dependsOn:
       - versioning
       - docker
