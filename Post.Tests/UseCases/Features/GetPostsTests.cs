@@ -9,16 +9,16 @@ namespace Post.Tests.UseCases.Features;
 
 public class GetPostsTests
 {
-    private GetProjectsHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
+    private readonly GetProjectsHandler _handler;
     private readonly IMapper _mapper;
+    private readonly Mock<IPostRepository> _postRepositoryMock;
 
     public GetPostsTests()
     {
         var config = new MapperConfiguration(cfg =>
         {
-            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
-            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+            cfg.AddProfile<PostMapping>();
+            cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         _mapper = new Mapper(config);
         _postRepositoryMock = new Mock<IPostRepository>();

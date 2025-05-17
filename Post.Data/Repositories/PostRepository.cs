@@ -36,7 +36,8 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
     public async Task<PostEntity?> GetPostById(Guid id)
     {
         var project = await context.Posts.Where(p => p.Id == id)
-            .FirstOrDefaultAsync(p => p.Id == id);;
+            .FirstOrDefaultAsync(p => p.Id == id);
+        ;
         return mapper.Map<PostEntity>(project);
     }
 

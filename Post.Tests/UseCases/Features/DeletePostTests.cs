@@ -13,17 +13,17 @@ namespace Post.Tests.UseCases.Features;
 public class DeletePostTests
 {
     private const string UserId = "RandomUserId";
-    private DeletePostHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly MockAuthenticationUtility _authenticationUtlity;
+    private readonly DeletePostHandler _handler;
+    private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public DeletePostTests()
     {
         var config = new MapperConfiguration(cfg =>
         {
-            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
-            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+            cfg.AddProfile<PostMapping>();
+            cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         var mapper = new Mapper(config);
         _authenticationUtlity = new MockAuthenticationUtility(UserId);
@@ -31,7 +31,8 @@ public class DeletePostTests
         _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock.Setup(x => x.DeletePost(It.IsAny<Guid>()))
             .Returns<Guid>(_ => Task.FromResult(true));
-        _handler = new DeletePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtlity, _publishEndpointMock.Object);
+        _handler = new DeletePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtlity,
+            _publishEndpointMock.Object);
     }
 
     [Fact]

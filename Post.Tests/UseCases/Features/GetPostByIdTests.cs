@@ -10,15 +10,15 @@ namespace Post.Tests.UseCases.Features;
 
 public class GetPostByIdTests
 {
-    private GetPostByIdHandler _handler;
+    private readonly GetPostByIdHandler _handler;
     private readonly Mock<IPostRepository> _postRepositoryMock;
 
     public GetPostByIdTests()
     {
         var config = new MapperConfiguration(cfg =>
         {
-            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
-            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+            cfg.AddProfile<PostMapping>();
+            cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         var mapper = new Mapper(config);
         _postRepositoryMock = new Mock<IPostRepository>();

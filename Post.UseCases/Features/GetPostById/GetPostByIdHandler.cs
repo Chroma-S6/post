@@ -15,10 +15,7 @@ public class GetPostByIdHandler(
     {
         var response = await postRepository.GetPostById(request.Id);
 
-        if (response == null)
-        {
-            return new GetPostByIdResponse(FailureType.NotFound, "Post not found");
-        }
+        if (response == null) return new GetPostByIdResponse(FailureType.NotFound, "Post not found");
 
         return new GetPostByIdResponse(mapper.Map<GetPostResponse>(response));
     }

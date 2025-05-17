@@ -5,7 +5,7 @@ using Post.Domain.Entities;
 
 namespace Post.Data.Mappings;
 
-public class PostMapping: Profile
+public class PostMapping : Profile
 {
     public PostMapping()
     {

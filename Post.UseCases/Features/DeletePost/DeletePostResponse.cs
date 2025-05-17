@@ -7,7 +7,8 @@ public record DeletePostResponse(
     IEnumerable<string>? FailureReasons = null)
     : BaseResponse(FailureType, FailureReasons)
 {
-    public DeletePostResponse(FailureType? failureType, string? failureReason) : this(failureType, [failureReason ?? throw new InvalidOperationException("")])
+    public DeletePostResponse(FailureType? failureType, string? failureReason) : this(failureType,
+        [failureReason ?? throw new InvalidOperationException("")])
     {
     }
 }

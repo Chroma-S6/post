@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Post.UseCases.Features.CreatePost;
 
-public record CreatePostRequest(Guid Id, string Caption): IRequest<CreatePostResponse>;
+public record CreatePostRequest(Guid Id, string Caption) : IRequest<CreatePostResponse>;
 
 public class CreatePostRequestValidator : AbstractValidator<CreatePostRequest>
 {

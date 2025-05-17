@@ -9,6 +9,7 @@ using Post.UseCases.Features.GetPosts;
 using Post.UseCases.Features.UpdatePost;
 
 namespace Post.Api.Controllers;
+
 [ApiController]
 [Route("/api/post")]
 public class PostController(IMediator mediator) : ControllerBase
@@ -53,7 +54,7 @@ public class PostController(IMediator mediator) : ControllerBase
     public async Task<ActionResult<UpdatePostResponse>> UpdatePost([FromRoute] Guid id,
         [FromBody] UpdatePostRequest request)
     {
-        var response = await mediator.Send(request with {Id = id});
+        var response = await mediator.Send(request with { Id = id });
         return response.FailureType switch
         {
             null => Ok(response),
