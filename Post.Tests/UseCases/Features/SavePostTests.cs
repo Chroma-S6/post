@@ -5,20 +5,20 @@ using MassTransit;
 using Moq;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
-using Post.UseCases.Features.CreatePost;
+using Post.UseCases.Features.SavePost;
 using Post.UseCases.Mappings;
 
 namespace Post.Tests.UseCases.Features;
 
-public class CreatePostTests
+public class SavePostTests
 {
     private const string UserId = "RandomUserId";
     private readonly MockAuthenticationUtility _authenticationUtility;
-    private readonly CreatePostHandler _handler;
+    private readonly SavePostHandler _handler;
     private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
-    public CreatePostTests()
+    public SavePostTests()
     {
         var config = new MapperConfiguration(cfg =>
         {
@@ -31,14 +31,14 @@ public class CreatePostTests
         _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
             .Returns<PostEntity>(_ => Task.FromResult(true));
-        _handler = new CreatePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility,
+        _handler = new SavePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility,
             _publishEndpointMock.Object);
     }
 
     [Fact]
-    public async Task CreatePost_NotAuthenticated_ReturnsUserError()
+    public async Task SavePost_NotAuthenticated_ReturnsUserError()
     {
-        var request = new CreatePostRequest(Guid.NewGuid(), "Random Text");
+        var request = new SavePostRequest(Guid.NewGuid(), "Random Text");
         _authenticationUtility.SetUnauthenticated();
 
         var response = await _handler.Handle(request, CancellationToken.None);
@@ -49,11 +49,11 @@ public class CreatePostTests
     }
 
     [Fact]
-    public async Task CreatePost_DatabaseFailure_ReturnsServerError()
+    public async Task SavePost_DatabaseFailure_ReturnsServerError()
     {
         _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
             .Returns<PostEntity>(_ => Task.FromResult(false));
-        var request = new CreatePostRequest(Guid.NewGuid(), "Random Text");
+        var request = new SavePostRequest(Guid.NewGuid(), "Random Text");
 
         var response = await _handler.Handle(request, CancellationToken.None);
 
@@ -62,9 +62,9 @@ public class CreatePostTests
     }
 
     [Fact]
-    public async Task CreatePost_Success()
+    public async Task SavePost_Success()
     {
-        var request = new CreatePostRequest(Guid.NewGuid(), "Random Text");
+        var request = new SavePostRequest(Guid.NewGuid(), "Random Text");
 
 
         var response = await _handler.Handle(request, CancellationToken.None);

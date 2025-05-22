@@ -1,12 +1,13 @@
 ﻿using Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Post.UseCases.Features.CreatePost;
 using Post.UseCases.Features.DeletePost;
 using Post.UseCases.Features.GetPostById;
 using Post.UseCases.Features.GetPostByIds;
 using Post.UseCases.Features.GetPosts;
-using Post.UseCases.Features.UpdatePost;
+using Post.UseCases.Features.GetUserPosts;
+using Post.UseCases.Features.RequestUploadPostHandler;
+using Post.UseCases.Features.SavePost;
 
 namespace Post.Api.Controllers;
 
@@ -28,36 +29,80 @@ public class PostController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<GetPostByIdResponse>> GetPosts([FromQuery] int? limit, [FromQuery] int? offset)
+    public async Task<ActionResult<GetPostsResponse>> GetPosts([FromQuery] int limit, [FromQuery] int? offset)
     {
-        var response = await mediator.Send(new GetPostsRequest(limit ?? 10, offset ?? 0));
+        var response = await mediator.Send(new GetPostsRequest(limit, offset ?? 0));
         return response.FailureType switch
         {
             null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
+            _ => StatusCode(500, response)
+        };
+    }
+
+    [HttpGet("user")]
+    public async Task<ActionResult<GetPostsResponse>> GetUserPosts([FromQuery] int limit, [FromQuery] int? offset, [FromQuery] bool? unpublishedOnly)
+    {
+        var response = await mediator.Send(new GetUserPostsRequest(limit, offset ?? 0, unpublishedOnly ?? false));
+        return response.FailureType switch
+        {
+            null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
             _ => StatusCode(500, response)
         };
     }
 
     [HttpPost]
-    public async Task<ActionResult<CreatePostResponse>> CreatePost([FromBody] CreatePostRequest request)
+    public async Task<ActionResult<SavePostResponse>> SavePost([FromBody] SavePostRequest request)
     {
-        var response = await mediator.Send(request);
+        var response = await mediator.Send(request with { Id = null });
         return response.FailureType switch
         {
             null => Ok(response),
+            FailureType.NotFound => NotFound(response),
             FailureType.User => BadRequest(response),
             _ => StatusCode(500, response)
         };
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<UpdatePostResponse>> UpdatePost([FromRoute] Guid id,
-        [FromBody] UpdatePostRequest request)
+    public async Task<ActionResult<SavePostResponse>> SavePost([FromRoute] Guid id, [FromBody] SavePostRequest request)
     {
         var response = await mediator.Send(request with { Id = id });
         return response.FailureType switch
         {
             null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
+            _ => StatusCode(500, response)
+        };
+    }
+
+    [HttpPost("{id:guid}/request-upload")]
+    public async Task<ActionResult<RequestUploadPostResponse>> BeginUpload([FromRoute] Guid id,
+        [FromBody] RequestUploadPostRequest request)
+    {
+        var response = await mediator.Send(request with { Id = id });
+        return response.FailureType switch
+        {
+            null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
+            _ => StatusCode(500, response)
+        };
+    }
+
+    [HttpGet("{id:guid}/uploads")]
+    public async Task<ActionResult<RequestUploadPostResponse>> GetPostUploads([FromRoute] Guid id,
+        [FromBody] RequestUploadPostRequest request)
+    {
+        var response = await mediator.Send(request with { Id = id });
+        return response.FailureType switch
+        {
+            null => Ok(response),
+            FailureType.NotFound => NotFound(response),
             FailureType.User => BadRequest(response),
             _ => StatusCode(500, response)
         };
@@ -70,17 +115,8 @@ public class PostController(IMediator mediator) : ControllerBase
         return response.FailureType switch
         {
             null => Ok(response),
-            _ => StatusCode(500, response)
-        };
-    }
-
-    [HttpGet("by-ids")]
-    public async Task<ActionResult<GetPostByIdResponse>> GetProjectsByIds(IEnumerable<Guid> ids)
-    {
-        var response = await mediator.Send(new GetPostsByIdsRequest(ids));
-        return response.FailureType switch
-        {
-            null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
             _ => StatusCode(500, response)
         };
     }

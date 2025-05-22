@@ -9,7 +9,7 @@ namespace Post.Tests.UseCases.Features;
 
 public class GetPostsTests
 {
-    private readonly GetProjectsHandler _handler;
+    private readonly GetPostsHandler _handler;
     private readonly IMapper _mapper;
     private readonly Mock<IPostRepository> _postRepositoryMock;
 
@@ -22,7 +22,7 @@ public class GetPostsTests
         });
         _mapper = new Mapper(config);
         _postRepositoryMock = new Mock<IPostRepository>();
-        _handler = new GetProjectsHandler(_postRepositoryMock.Object, _mapper);
+        _handler = new GetPostsHandler(_postRepositoryMock.Object, _mapper);
     }
 
     [Fact]
