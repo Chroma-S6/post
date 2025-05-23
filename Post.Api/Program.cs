@@ -17,6 +17,7 @@ builder.Services.AddAutoMapper(options =>
     options.AddProfile<PostMapping>();
     options.AddProfile<Post.UseCases.Mappings.PostMapping>();
 });
+
 builder.Services
     .AddData(builder.Configuration, builder.Environment.IsDevelopment())
     .AddLogic();
@@ -24,9 +25,8 @@ builder.Services
 builder.Services.AddOpenTelemetry()
     .WithMetrics(mBuilder =>
     {
-        mBuilder.AddPrometheusExporter();
-
-        mBuilder.AddMeter("Microsoft.AspNetCore.Hosting",
+        builder.AddPrometheusExporter();
+        builder.AddMeter("Microsoft.AspNetCore.Hosting",
             "Microsoft.AspNetCore.Server.Kestrel");
         mBuilder.AddView("http.server.request.duration",
             new ExplicitBucketHistogramConfiguration
