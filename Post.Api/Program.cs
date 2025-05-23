@@ -17,6 +17,7 @@ builder.Services.AddAutoMapper(options =>
     options.AddProfile<PostMapping>();
     options.AddProfile<Post.UseCases.Mappings.PostMapping>();
 });
+
 builder.Services
     .AddData(builder.Configuration, builder.Environment.IsDevelopment())
     .AddLogic();
