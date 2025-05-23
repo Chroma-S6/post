@@ -9,7 +9,8 @@ public record GetPostsByIdsResponse(
     IEnumerable<string>? FailureReasons = null)
     : BaseResponse(FailureType, FailureReasons)
 {
-    public GetPostsByIdsResponse(FailureType? failureType, string? failureReason) : this(null, failureType, [failureReason ?? throw new InvalidOperationException("")])
+    public GetPostsByIdsResponse(FailureType? failureType, string? failureReason) : this(null, failureType,
+        [failureReason ?? throw new InvalidOperationException("")])
     {
     }
 }

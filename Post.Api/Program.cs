@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Metrics;
 using Post.Data.DbContext;
 using Post.Data.Extensions;
+using Post.Data.Mappings;
 using Post.UseCases.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +14,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddIdentityServices(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddAutoMapper(options =>
 {
-    options.AddProfile<Post.Data.Mappings.PostMapping>();
+    options.AddProfile<PostMapping>();
     options.AddProfile<Post.UseCases.Mappings.PostMapping>();
 });
 builder.Services
@@ -30,8 +31,11 @@ builder.Services.AddOpenTelemetry()
         builder.AddView("http.server.request.duration",
             new ExplicitBucketHistogramConfiguration
             {
-                Boundaries = new double[] { 0, 0.005, 0.01, 0.025, 0.05,
-                    0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10 }
+                Boundaries = new[]
+                {
+                    0, 0.005, 0.01, 0.025, 0.05,
+                    0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10
+                }
             });
     });
 
@@ -52,13 +56,9 @@ app.UseSwagger();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
-{
     app.UseSwaggerUI();
-}
 else
-{
     app.UseHttpsRedirection();
-}
 
 app.MapControllers();
 

@@ -13,17 +13,17 @@ namespace Post.Tests.UseCases.Features;
 public class UpdatePostTests
 {
     private const string UserId = "RandomUserId";
-    private UpdatePostHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly MockAuthenticationUtility _authenticationUtility;
+    private readonly UpdatePostHandler _handler;
+    private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public UpdatePostTests()
     {
         var config = new MapperConfiguration(cfg =>
         {
-            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
-            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+            cfg.AddProfile<PostMapping>();
+            cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         var mapper = new Mapper(config);
         _authenticationUtility = new MockAuthenticationUtility(UserId);
@@ -31,8 +31,8 @@ public class UpdatePostTests
         _postRepositoryMock = new Mock<IPostRepository>();
         _postRepositoryMock.Setup(x => x.UpdatePost(It.IsAny<PostEntity>()))
             .ReturnsAsync(true);
-        _handler = new UpdatePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility, _publishEndpointMock.Object);
-
+        _handler = new UpdatePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility,
+            _publishEndpointMock.Object);
     }
 
     [Fact]

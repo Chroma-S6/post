@@ -13,7 +13,8 @@ public record UploadPostResponse(
     {
     }
 
-    public UploadPostResponse(FailureType? failureType, string? failureReason) : this(null, null, failureType, [failureReason ?? throw new InvalidOperationException("")])
+    public UploadPostResponse(FailureType? failureType, string? failureReason) : this(null, null, failureType,
+        [failureReason ?? throw new InvalidOperationException("")])
     {
     }
 }

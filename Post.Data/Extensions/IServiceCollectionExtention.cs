@@ -1,7 +1,6 @@
 ﻿using Common;
 using Common.Messaging;
 using Common.Storage;
-using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Minio;
@@ -13,7 +12,8 @@ namespace Post.Data.Extensions;
 
 public static class IServiceCollectionExtension
 {
-    public static IServiceCollection AddData(this IServiceCollection collection, IConfiguration configuration, bool isDevelopment)
+    public static IServiceCollection AddData(this IServiceCollection collection, IConfiguration configuration,
+        bool isDevelopment)
     {
         collection.AddTransient<IPostRepository, PostRepository>();
         collection.AddTransient<IFileRepository, FileRepository>();

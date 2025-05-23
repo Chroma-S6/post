@@ -14,7 +14,8 @@ public record CreatePostResponse(
     {
     }
 
-    public CreatePostResponse(FailureType? failureType, string? failureReason) : this(null, failureType, [failureReason ?? throw new InvalidOperationException("")])
+    public CreatePostResponse(FailureType? failureType, string? failureReason) : this(null, failureType,
+        [failureReason ?? throw new InvalidOperationException("")])
     {
     }
 }

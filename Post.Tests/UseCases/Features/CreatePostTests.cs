@@ -6,23 +6,24 @@ using Moq;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
 using Post.UseCases.Features.CreatePost;
+using Post.UseCases.Mappings;
 
 namespace Post.Tests.UseCases.Features;
 
 public class CreatePostTests
 {
     private const string UserId = "RandomUserId";
-    private CreatePostHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly MockAuthenticationUtility _authenticationUtility;
+    private readonly CreatePostHandler _handler;
+    private readonly Mock<IPostRepository> _postRepositoryMock;
     private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public CreatePostTests()
     {
         var config = new MapperConfiguration(cfg =>
         {
-            cfg.AddProfile<Post.UseCases.Mappings.PostMapping>();
-            cfg.AddProfile<Post.Data.Mappings.PostMapping>();
+            cfg.AddProfile<PostMapping>();
+            cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         var mapper = new Mapper(config);
         _authenticationUtility = new MockAuthenticationUtility(UserId);
@@ -30,7 +31,8 @@ public class CreatePostTests
         _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
             .Returns<PostEntity>(_ => Task.FromResult(true));
-        _handler = new CreatePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility, _publishEndpointMock.Object);
+        _handler = new CreatePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility,
+            _publishEndpointMock.Object);
     }
 
     [Fact]

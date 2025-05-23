@@ -1,9 +1,10 @@
 ﻿using Common;
 using Microsoft.EntityFrameworkCore;
-using Post.Data.Dbo;
 using Microsoft.Extensions.Options;
+using Post.Data.Dbo;
 
 namespace Post.Data.DbContext;
+
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IOptions<PostgresOptions> settings)
     : Microsoft.EntityFrameworkCore.DbContext(options)
 {

@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using Common.Storage;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel;
@@ -11,29 +10,11 @@ namespace Post.Data.Repositories;
 
 public class FileRepository(IMinioClient minioClient, IOptions<StorageOptions> storageOptionsOptions) : IFileRepository
 {
-    private readonly StorageOptions _storageOptions = storageOptionsOptions!.Value;
     private static bool _bucketExists;
+    private readonly StorageOptions _storageOptions = storageOptionsOptions!.Value;
 
-    private async Task VerifyBucketsExist()
-    {
-        if (_bucketExists) return;
-        var listBucketsResponse = await minioClient.ListBucketsAsync();
-
-        var buckets = listBucketsResponse.Buckets.ToArray();
-        await CreateBucketIfNotExists(buckets, _storageOptions.BucketPrefix + "post");
-        await CreateBucketIfNotExists(buckets, _storageOptions.BucketPrefix + "post-public");
-        _bucketExists = true;
-    }
-
-    private async Task CreateBucketIfNotExists(Bucket[] buckets, string bucketName)
-    {
-        if (buckets.All(x => x.Name != bucketName))
-        {
-            await minioClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucketName));
-        }
-    }
-
-    public async Task<string?> UploadFile(Guid postId,Stream fileStream, string fileContentType, CancellationToken cancellationToken)
+    public async Task<string?> UploadFile(Guid postId, Stream fileStream, string fileContentType,
+        CancellationToken cancellationToken)
     {
         await VerifyBucketsExist();
         // Generate a unique filename
@@ -59,5 +40,22 @@ public class FileRepository(IMinioClient minioClient, IOptions<StorageOptions> s
     public async Task<bool> DeleteFile(Guid postId, Guid fileId)
     {
         throw new NotImplementedException();
+    }
+
+    private async Task VerifyBucketsExist()
+    {
+        if (_bucketExists) return;
+        var listBucketsResponse = await minioClient.ListBucketsAsync();
+
+        var buckets = listBucketsResponse.Buckets.ToArray();
+        await CreateBucketIfNotExists(buckets, _storageOptions.BucketPrefix + "post");
+        await CreateBucketIfNotExists(buckets, _storageOptions.BucketPrefix + "post-public");
+        _bucketExists = true;
+    }
+
+    private async Task CreateBucketIfNotExists(Bucket[] buckets, string bucketName)
+    {
+        if (buckets.All(x => x.Name != bucketName))
+            await minioClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucketName));
     }
 }
