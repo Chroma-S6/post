@@ -25,8 +25,8 @@ builder.Services
 builder.Services.AddOpenTelemetry()
     .WithMetrics(mBuilder =>
     {
-        builder.AddPrometheusExporter();
-        builder.AddMeter("Microsoft.AspNetCore.Hosting",
+        mBuilder.AddPrometheusExporter();
+        mBuilder.AddMeter("Microsoft.AspNetCore.Hosting",
             "Microsoft.AspNetCore.Server.Kestrel");
         mBuilder.AddView("http.server.request.duration",
             new ExplicitBucketHistogramConfiguration
