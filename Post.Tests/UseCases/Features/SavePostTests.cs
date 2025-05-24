@@ -30,7 +30,7 @@ public class SavePostTests
         _postRepositoryMock = new Mock<IPostRepository>();
         _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
-            .Returns<PostEntity>(_ => Task.FromResult(true));
+            .Returns<PostEntity>(_ => Task.FromResult<Guid?>(Guid.NewGuid()));
         _handler = new SavePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility,
             _publishEndpointMock.Object);
     }
@@ -52,7 +52,7 @@ public class SavePostTests
     public async Task SavePost_DatabaseFailure_ReturnsServerError()
     {
         _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
-            .Returns<PostEntity>(_ => Task.FromResult(false));
+            .Returns<PostEntity>(_ => Task.FromResult<Guid?>(null));
         var request = new SavePostRequest(Guid.NewGuid(), "Random Text");
 
         var response = await _handler.Handle(request, CancellationToken.None);
