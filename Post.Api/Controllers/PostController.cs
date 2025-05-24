@@ -1,9 +1,8 @@
-﻿using Common;
+using Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Post.UseCases.Features.DeletePost;
 using Post.UseCases.Features.GetPostById;
-using Post.UseCases.Features.GetPostByIds;
 using Post.UseCases.Features.GetPosts;
 using Post.UseCases.Features.GetUserPosts;
 using Post.UseCases.Features.RequestUploadPostHandler;
