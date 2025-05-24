@@ -23,12 +23,12 @@ builder.Services
     .AddLogic();
 
 builder.Services.AddOpenTelemetry()
-    .WithMetrics(builder =>
+    .WithMetrics(mBuilder =>
     {
-        builder.AddPrometheusExporter();
-        builder.AddMeter("Microsoft.AspNetCore.Hosting",
+        mBuilder.AddPrometheusExporter();
+        mBuilder.AddMeter("Microsoft.AspNetCore.Hosting",
             "Microsoft.AspNetCore.Server.Kestrel");
-        builder.AddView("http.server.request.duration",
+        mBuilder.AddView("http.server.request.duration",
             new ExplicitBucketHistogramConfiguration
             {
                 Boundaries = new[]

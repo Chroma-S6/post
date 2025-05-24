@@ -1,13 +1,13 @@
 ﻿using Common;
 
-namespace Post.UseCases.Features.UpdatePost;
+namespace Post.UseCases.Features.PublishPost;
 
-public record UpdatePostResponse(
+public record PublishPostResponse(
     FailureType? FailureType = null,
     IEnumerable<string>? FailureReasons = null)
     : BaseResponse(FailureType, FailureReasons)
 {
-    public UpdatePostResponse(FailureType? failureType, string? failureReason) : this(failureType,
+    public PublishPostResponse(FailureType? failureType, string? failureReason) : this(failureType,
         [failureReason ?? throw new InvalidOperationException("")])
     {
     }
