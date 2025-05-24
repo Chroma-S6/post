@@ -9,24 +9,33 @@ namespace Post.Data.Repositories;
 
 public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPostRepository
 {
-    public async Task<bool> CreatePost(PostEntity entity)
+    public async Task<Guid?> CreatePost(PostEntity entity)
     {
-        context.Posts.Add(mapper.Map<PostDbo>(entity));
-        return await context.SaveChangesAsync() >= 1;
-    }
+        var dbo = mapper.Map<PostDbo>(entity);
 
-    public async Task<bool> UploadPost(PostEntity entity)
-    {
-        context.Posts.Add(mapper.Map<PostDbo>(entity));
-        return await context.SaveChangesAsync() >= 1;
+        context.Posts.Add(dbo);
+
+        if (await context.SaveChangesAsync() < 1)
+        {
+            return null;
+        }
+
+        return dbo.Id;
     }
 
     public async Task<bool> UpdatePost(PostEntity entity)
     {
-        return await context.Posts.Where(x => x.Id == entity.Id)
-            .ExecuteUpdateAsync(x => x
-                .SetProperty(y => y.Caption, entity.Caption)) >= 1;
+        var dbo = mapper.Map<PostDbo>(entity);
+
+        context.Posts.Update(dbo);
+
+        return await context.SaveChangesAsync() >= 1;
     }
+
+    public async Task<bool> UpdatePostCaption(Guid postId, string caption)
+        {
+            return await context.Posts.Where(x => x.Id == postId).ExecuteUpdateAsync(x => x.SetProperty(y => y.Caption, caption)) >= 1;
+        }
 
     public async Task<bool> DeletePost(Guid id)
     {
@@ -37,13 +46,13 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
     {
         var project = await context.Posts.Where(p => p.Id == id)
             .FirstOrDefaultAsync(p => p.Id == id);
-        ;
         return mapper.Map<PostEntity>(project);
     }
 
     public async Task<IEnumerable<PostEntity>> GetPostsByIds(IEnumerable<Guid> ids)
     {
         var posts = await context.Posts
+            .Where(x => x.IsPublished)
             .Where(p => ids.Contains(p.Id))
             .Select(x => mapper.Map<PostEntity>(x))
             .ToListAsync();
@@ -54,6 +63,22 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
     public async Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset)
     {
         return await context.Posts
+            .Where(x => x.IsPublished)
+            .Skip(offset)
+            .Take(limit)
+            .Select(x => mapper.Map<PostEntity>(x))
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<PostEntity>> GetUserPosts(string userId, int limit, int offset, bool unpublishedOnly)
+    {
+        IQueryable<PostDbo> query = context.Posts;
+
+        query = !unpublishedOnly
+            ? query.Where(x => x.OwnerUserId == userId)
+            : query.Where(x => x.OwnerUserId == userId && !x.IsPublished);
+
+        return await query
             .Skip(offset)
             .Take(limit)
             .Select(x => mapper.Map<PostEntity>(x))

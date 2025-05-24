@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Messaging;
 using Common.Storage;
+using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Minio;
@@ -22,9 +23,16 @@ public static class IServiceCollectionExtension
 
         collection.AddMessaging(configuration);
 
+        var storageOptions = configuration.GetSection(StorageOptions.Key).Get<StorageOptions>();
+
+        if (storageOptions == null)
+        {
+            throw new ConfigurationException("StorageOptions with key 'Storage' not configured");
+        }
+
         collection.AddMinio(configureClient => configureClient
-            .WithEndpoint(configuration["Storage:Endpoint"], 9000)
-            .WithCredentials(configuration["Storage:AccessKey"], configuration["Storage:SecretKey"])
+            .WithEndpoint(storageOptions.Endpoint, storageOptions.Port)
+            .WithCredentials(storageOptions.AccessKey, storageOptions.SecretKey)
             .WithSSL(!isDevelopment)
             .Build());
 

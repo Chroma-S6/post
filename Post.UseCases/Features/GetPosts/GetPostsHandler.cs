@@ -5,7 +5,7 @@ using Post.UseCases.Common;
 
 namespace Post.UseCases.Features.GetPosts;
 
-public class GetProjectsHandler(
+public class GetPostsHandler(
     IPostRepository postRepository,
     IMapper mapper)
     : IRequestHandler<GetPostsRequest, GetPostsResponse>
