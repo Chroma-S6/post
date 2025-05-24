@@ -32,6 +32,11 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
         return await context.SaveChangesAsync() >= 1;
     }
 
+    public async Task<bool> UpdatePostCaption(Guid postId, string caption)
+        {
+            return await context.Posts.Where(x => x.Id == postId).ExecuteUpdateAsync(x => x.SetProperty(y => y.Caption, caption)) >= 1;
+        }
+
     public async Task<bool> DeletePost(Guid id)
     {
         return await context.Posts.Where(x => x.Id == id).ExecuteDeleteAsync() == 1;

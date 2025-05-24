@@ -37,7 +37,7 @@ public class SavePostHandler(
             post.OwnerUserId = userId!;
             post.Created = DateTime.UtcNow;
 
-            var postId =  await postRepository.CreatePost(post);
+            var postId = await postRepository.CreatePost(post);
 
             if (postId == null)
                 return new SavePostResponse(FailureType.Server,
@@ -48,16 +48,13 @@ public class SavePostHandler(
         }
         else
         {
-            var post = mapper.Map<PostEntity>(request);
-
-            oldPost.Caption = post.Caption;
-
-            if (!await postRepository.UpdatePost(oldPost))
+            if (!await postRepository.UpdatePostCaption(request.Id!.Value, request.Caption))
                 return new SavePostResponse(FailureType.Server,
                     "Database failure");
 
-            id = oldPost.Id;
-            await publishEndpoint.Publish(mapper.Map<PostUpdated>(oldPost), cancellationToken);
+            id = request.Id.Value;
+            await publishEndpoint.Publish(mapper.Map<PostUpdated>(oldPost) with { Caption = request.Caption },
+                cancellationToken);
         }
 
         return new SavePostResponse(id);

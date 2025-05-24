@@ -12,4 +12,9 @@ public record RequestUploadPostResponse(
         [failureReason ?? throw new InvalidOperationException("")])
     {
     }
+
+    public RequestUploadPostResponse() : this(null, null, null)
+    {
+
+    }
 }

@@ -6,6 +6,7 @@ public interface IPostRepository
 {
     Task<Guid?> CreatePost(PostEntity entity);
     Task<bool> UpdatePost(PostEntity entity);
+    Task<bool> UpdatePostCaption(Guid postId, string caption);
     Task<bool> DeletePost(Guid id);
     Task<PostEntity?> GetPostById(Guid id);
     Task<IEnumerable<PostEntity>> GetPostsByIds(IEnumerable<Guid> ids);

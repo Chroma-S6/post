@@ -81,7 +81,7 @@ public class PostController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost("{id:guid}/request-upload")]
-    public async Task<ActionResult<RequestUploadPostResponse>> BeginUpload([FromRoute] Guid id,
+    public async Task<ActionResult<RequestUploadPostResponse>> RequestUpload([FromRoute] Guid id,
         [FromBody] RequestUploadPostRequest request)
     {
         var response = await mediator.Send(request with { Id = id });
