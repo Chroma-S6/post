@@ -1,0 +1,14 @@
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    chroma.application: "post-{{ .Values.nameSuffix }}"
+  name: "post-{{ .Values.nameSuffix }}-hpa"
+spec:
+  scaleTargetRef:
+    kind: Deployment
+    apiVersion: apps/v1
+    name: post-{{ .Values.nameSuffix }}
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80

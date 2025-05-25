@@ -1,6 +1,6 @@
 ﻿using Common;
 
-namespace Post.UseCases.Features.RequestUploadPostHandler;
+namespace Post.UseCases.Features.RequestUploadPost;
 
 public record RequestUploadPostResponse(
     IDictionary<string, Uri>? Uris,

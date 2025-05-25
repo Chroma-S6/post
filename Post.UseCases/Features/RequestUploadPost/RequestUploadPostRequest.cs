@@ -1,8 +1,7 @@
-﻿using Common;
-using FluentValidation;
+﻿using FluentValidation;
 using MediatR;
 
-namespace Post.UseCases.Features.RequestUploadPostHandler;
+namespace Post.UseCases.Features.RequestUploadPost;
 
 public record RequestUploadPostRequest(Guid Id, IEnumerable<string> Filenames) : IRequest<RequestUploadPostResponse>;
 
