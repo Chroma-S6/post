@@ -82,7 +82,8 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
     public async Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset)
     {
         return await context.Posts
-            .Where(x => x.IsPublished)
+            //TODO: reactivate when publishing in frontend is possible
+            // .Where(x => x.IsPublished)
             .Skip(offset)
             .Take(limit)
             .Select(x => mapper.Map<PostEntity>(x))

@@ -44,7 +44,7 @@ public class SavePostHandler(
                     "Database failure");
 
             id = postId.Value;
-            await publishEndpoint.Publish(mapper.Map<PostCreated>(post), cancellationToken);
+            await publishEndpoint.Publish(mapper.Map<PostCreated>(post) with {Id = postId.Value}, cancellationToken);
         }
         else
         {
