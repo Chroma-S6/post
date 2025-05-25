@@ -5,6 +5,7 @@ using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Minio;
+using Post.Data.Consumers;
 using Post.Data.DbContext;
 using Post.Data.Repositories;
 using Post.Domain.Repositories.Interfaces;
@@ -21,7 +22,11 @@ public static class IServiceCollectionExtension
         collection.Configure<PostgresOptions>(configuration.GetSection(PostgresOptions.Key));
         collection.Configure<StorageOptions>(configuration.GetSection(StorageOptions.Key));
 
-        collection.AddMessaging(configuration);
+        collection.AddMessaging(configuration, x =>
+        {
+            x.AddConfigureEndpointsCallback((_, _, cfg) => { cfg.UseMessageRetry(r => r.Immediate(5)); });
+            x.AddConsumer<UserConsumer>();
+        });
 
         var storageOptions = configuration.GetSection(StorageOptions.Key).Get<StorageOptions>();
 
