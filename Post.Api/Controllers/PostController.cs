@@ -4,8 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using Post.UseCases.Features.DeletePost;
 using Post.UseCases.Features.GetPostById;
 using Post.UseCases.Features.GetPosts;
+using Post.UseCases.Features.GetPostUploads;
 using Post.UseCases.Features.GetUserPosts;
-using Post.UseCases.Features.RequestUploadPostHandler;
+using Post.UseCases.Features.RequestUploadPost;
 using Post.UseCases.Features.SavePost;
 
 namespace Post.Api.Controllers;
@@ -94,10 +95,9 @@ public class PostController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("{id:guid}/uploads")]
-    public async Task<ActionResult<RequestUploadPostResponse>> GetPostUploads([FromRoute] Guid id,
-        [FromBody] RequestUploadPostRequest request)
+    public async Task<ActionResult<GetPostUploadsResponse>> GetPostUploads([FromRoute] Guid id)
     {
-        var response = await mediator.Send(request with { Id = id });
+        var response = await mediator.Send(new GetPostUploadsRequest(id));
         return response.FailureType switch
         {
             null => Ok(response),

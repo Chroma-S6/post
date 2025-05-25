@@ -7,7 +7,8 @@ using Post.Domain.Repositories.Interfaces;
 
 namespace Post.Data.Repositories;
 
-public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPostRepository
+public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileRepository fileRepository)
+    : IPostRepository
 {
     public async Task<Guid?> CreatePost(PostEntity entity)
     {
@@ -33,13 +34,31 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper) : IPos
     }
 
     public async Task<bool> UpdatePostCaption(Guid postId, string caption)
-        {
-            return await context.Posts.Where(x => x.Id == postId).ExecuteUpdateAsync(x => x.SetProperty(y => y.Caption, caption)) >= 1;
-        }
+    {
+        return await context.Posts.Where(x => x.Id == postId)
+            .ExecuteUpdateAsync(x => x.SetProperty(y => y.Caption, caption)) >= 1;
+    }
 
     public async Task<bool> DeletePost(Guid id)
     {
-        return await context.Posts.Where(x => x.Id == id).ExecuteDeleteAsync() == 1;
+        return await fileRepository.DeleteAllFiles(id) &&
+               await context.Posts.Where(x => x.Id == id).ExecuteDeleteAsync() == 1;
+    }
+
+    public async Task<bool> DeleteUserPosts(string userId)
+    {
+        var query = context.Posts.Where(x => x.OwnerUserId == userId);
+
+        foreach (var postDbo in query)
+        {
+            if (!await fileRepository.DeleteAllFiles(postDbo.Id))
+            {
+                return false;
+            }
+        }
+
+        await query.ExecuteDeleteAsync();
+        return true;
     }
 
     public async Task<PostEntity?> GetPostById(Guid id)

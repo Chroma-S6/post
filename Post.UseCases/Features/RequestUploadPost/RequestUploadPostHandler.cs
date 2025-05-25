@@ -3,7 +3,7 @@ using Common.Authentication;
 using MediatR;
 using Post.Domain.Repositories.Interfaces;
 
-namespace Post.UseCases.Features.RequestUploadPostHandler;
+namespace Post.UseCases.Features.RequestUploadPost;
 
 public class RequestUploadPostHandler(
     IPostRepository postRepository,
@@ -11,7 +11,8 @@ public class RequestUploadPostHandler(
     IAuthenticationUtility authenticationUtility)
     : IRequestHandler<RequestUploadPostRequest, RequestUploadPostResponse>
 {
-    public async Task<RequestUploadPostResponse> Handle(RequestUploadPostRequest request, CancellationToken cancellationToken)
+    public async Task<RequestUploadPostResponse> Handle(RequestUploadPostRequest request,
+        CancellationToken cancellationToken)
     {
         // Authenticate user
         if (!authenticationUtility.TryGetUserId(out var userId))
