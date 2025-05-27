@@ -5,7 +5,7 @@ using Post.UseCases.Features.SavePost;
 
 namespace Post.UseCases.Features.PublishPost;
 
-public record PublishPostRequest(Guid Id) : IRequest<PublishPostResponse>;
+public record PublishPostRequest(Guid Id, bool Publish = true) : IRequest<PublishPostResponse>;
 
 public class PublishPostRequestValidator : AbstractValidator<PublishPostRequest>
 {

@@ -64,7 +64,7 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
     public async Task<PostEntity?> GetPostById(Guid id)
     {
         var project = await context.Posts.Where(p => p.Id == id)
-            .FirstOrDefaultAsync(p => p.Id == id);
+            .AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
         return mapper.Map<PostEntity>(project);
     }
 
@@ -74,6 +74,7 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
             .Where(x => x.IsPublished)
             .Where(p => ids.Contains(p.Id))
             .Select(x => mapper.Map<PostEntity>(x))
+            .AsNoTracking()
             .ToListAsync();
 
         return mapper.Map<IEnumerable<PostEntity>>(posts);
@@ -82,11 +83,11 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
     public async Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset)
     {
         return await context.Posts
-            //TODO: reactivate when publishing in frontend is possible
-            // .Where(x => x.IsPublished)
+            .Where(x => x.IsPublished)
             .Skip(offset)
             .Take(limit)
             .Select(x => mapper.Map<PostEntity>(x))
+            .AsNoTracking()
             .ToListAsync();
     }
 
@@ -102,6 +103,7 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
             .Skip(offset)
             .Take(limit)
             .Select(x => mapper.Map<PostEntity>(x))
+            .AsNoTracking()
             .ToListAsync();
     }
 }

@@ -67,6 +67,18 @@ spec:
                 secretKeyRef:
                   name: rabbitmq-default-user
                   key: password
+            - name: Storage__AccessKey
+              valueFrom:
+                secretKeyRef:
+                  name: minio-creds
+                  key: accessKey
+            - name: Storage__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: minio-creds
+                  key: secretKey
+            - name: Storage__BucketPrefix
+              value: "chroma-{{ .Values.nameSuffix }}-"
             - name: Authentication__JwtProfileFilePath
               value: "/etc/secret/auth/zitadel-jwt-profile.json"
           volumeMounts:

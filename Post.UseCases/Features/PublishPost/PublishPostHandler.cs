@@ -30,20 +30,41 @@ public class SavePostHandler(
             return new PublishPostResponse(FailureType.User, "Post not found.");
         }
 
-        if (!await fileRepository.MoveFilesToPublic(request.Id))
-        {
-            await fileRepository.MoveFilesToPrivate(request.Id);
-            return new PublishPostResponse(FailureType.Server, "Failed to publish media");
-        }
+        post.IsPublished = request.Publish;
 
-        post.IsPublished = true;
-        post.MediaContent = await fileRepository.GetPublicFileUrls(request.Id);
+        if (request.Publish)
+        {
+            if (!await fileRepository.PublishFiles(request.Id))
+            {
+                return new PublishPostResponse(FailureType.User, "Object Storage failure");
+            }
+            post.MediaContent = await fileRepository.GetPublicFileUrls(request.Id);
+        }
+        else
+        {
+            if (!await fileRepository.PrivatiseFiles(request.Id))
+            {
+                return new PublishPostResponse(FailureType.User, "Object Storage failure");
+            }
+            post.MediaContent = [];
+        }
 
         if (!await postRepository.UpdatePost(post))
         {
-            await fileRepository.MoveFilesToPrivate(request.Id);
+            List<string> failureReasons = ["Database failure"];
+            if (request.Publish)
+            {
+                if(!await fileRepository.PrivatiseFiles(request.Id))
+                    failureReasons.Add("Rollback of publishing failed");
+            }
+            else
+            {
+                if(!await fileRepository.PublishFiles(request.Id))
+                    failureReasons.Add("Rollback of privatisation failed");
+            }
+
             return new PublishPostResponse(FailureType.Server,
-                "Database failure");
+                failureReasons);
         }
 
         await publishEndpoint.Publish(mapper.Map<PostUpdated>(post), cancellationToken);

@@ -2,10 +2,12 @@ using Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Post.UseCases.Features.DeletePost;
+using Post.UseCases.Features.DeleteUploadedFile;
 using Post.UseCases.Features.GetPostById;
 using Post.UseCases.Features.GetPosts;
 using Post.UseCases.Features.GetPostUploads;
 using Post.UseCases.Features.GetUserPosts;
+using Post.UseCases.Features.PublishPost;
 using Post.UseCases.Features.RequestUploadPost;
 using Post.UseCases.Features.SavePost;
 
@@ -80,6 +82,19 @@ public class PostController(IMediator mediator) : ControllerBase
         };
     }
 
+    [HttpPost("{id:guid}/publish")]
+    public async Task<ActionResult<PublishPostResponse>> PublishPost([FromRoute] Guid id, [FromBody] PublishPostRequest request)
+    {
+        var response = await mediator.Send(request with { Id = id });
+        return response.FailureType switch
+        {
+            null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
+            _ => StatusCode(500, response)
+        };
+    }
+
     [HttpPost("{id:guid}/request-upload")]
     public async Task<ActionResult<RequestUploadPostResponse>> RequestUpload([FromRoute] Guid id,
         [FromBody] RequestUploadPostRequest request)
@@ -111,6 +126,19 @@ public class PostController(IMediator mediator) : ControllerBase
     public async Task<ActionResult<DeletePostResponse>> DeletePost([FromRoute] Guid id)
     {
         var response = await mediator.Send(new DeletePostRequest(id));
+        return response.FailureType switch
+        {
+            null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
+            _ => StatusCode(500, response)
+        };
+    }
+
+    [HttpDelete("{id:guid}/{filename}")]
+    public async Task<ActionResult<DeleteUploadedFileResponse>> DeletePostFile([FromRoute] Guid id, [FromRoute] string filename)
+    {
+        var response = await mediator.Send(new DeleteUploadedFileRequest(id, filename));
         return response.FailureType switch
         {
             null => Ok(response),
