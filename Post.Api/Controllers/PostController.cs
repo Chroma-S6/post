@@ -6,6 +6,7 @@ using Post.UseCases.Features.GetPostById;
 using Post.UseCases.Features.GetPosts;
 using Post.UseCases.Features.GetPostUploads;
 using Post.UseCases.Features.GetUserPosts;
+using Post.UseCases.Features.PublishPost;
 using Post.UseCases.Features.RequestUploadPost;
 using Post.UseCases.Features.SavePost;
 
@@ -69,6 +70,19 @@ public class PostController(IMediator mediator) : ControllerBase
 
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<SavePostResponse>> SavePost([FromRoute] Guid id, [FromBody] SavePostRequest request)
+    {
+        var response = await mediator.Send(request with { Id = id });
+        return response.FailureType switch
+        {
+            null => Ok(response),
+            FailureType.NotFound => NotFound(response),
+            FailureType.User => BadRequest(response),
+            _ => StatusCode(500, response)
+        };
+    }
+
+    [HttpPost("{id:guid}/publish")]
+    public async Task<ActionResult<PublishPostResponse>> PublishPost([FromRoute] Guid id, [FromBody] PublishPostRequest request)
     {
         var response = await mediator.Send(request with { Id = id });
         return response.FailureType switch

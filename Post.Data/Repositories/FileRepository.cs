@@ -48,18 +48,18 @@ public class FileRepository(
         var files = minioClient.ListObjectsEnumAsync(new ListObjectsArgs()
             .WithBucket(_publicBucket)
             .WithPrefix(Path.Join(PostFilesLocation, postId.ToString()))
-            .WithRecursive(false)
+            .WithRecursive(true)
         );
 
         var baseUri = new UriBuilder
         {
             Scheme = env.IsDevelopment() ? "http" : "https",
             Host = _storageOptions.Endpoint,
-            Port = _storageOptions.Port,
-            Path = _publicBucket
+            Port = _storageOptions.Port
         }.Uri;
 
-        return await files.Select(file => new Uri(baseUri, file.Key)).ToListAsync();
+        return await files.Where(x => !x.IsDir).Select(file => new Uri(baseUri, Path.Join(_publicBucket, file.Key)))
+            .ToListAsync();
     }
 
     public async Task<IDictionary<string, Uri>?> GetPrivateFileUploadUrls(Guid postId, IEnumerable<string> filenames)
@@ -84,17 +84,20 @@ public class FileRepository(
         return urls;
     }
 
-    public async Task<bool> MoveFilesToPublic(Guid postId)
+    public async Task<bool> PublishFiles(Guid postId)
     {
         await VerifyBucketsExist();
-        var files = minioClient.ListObjectsEnumAsync(new ListObjectsArgs()
+        var files = await minioClient.ListObjectsEnumAsync(new ListObjectsArgs()
             .WithBucket(_privateBucket)
             .WithPrefix(Path.Join(PostFilesLocation, postId.ToString()))
-            .WithRecursive(false)
-        );
+            .WithRecursive(true)
+        ).Where(x => !x.IsDir).ToArrayAsync();
 
-        await foreach (var file in files)
+        var partiallyFailed = false;
+
+        foreach (var file in files)
         {
+            Console.WriteLine(file.ToString());
             try
             {
                 await minioClient.CopyObjectAsync(new CopyObjectArgs()
@@ -104,40 +107,47 @@ public class FileRepository(
                         .WithBucket(_privateBucket)
                         .WithObject(file.Key))
                 );
-                await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
-                    .WithBucket(_privateBucket)
-                    .WithObject(file.Key)
-                );
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                return false;
+                Console.WriteLine(e.ToString());
+                partiallyFailed = true;
             }
         }
 
-        return true;
-    }
+        if (!partiallyFailed) return true;
 
-    public async Task<bool> MoveFilesToPrivate(Guid postId)
-    {
-        await VerifyBucketsExist();
-        var files = minioClient.ListObjectsEnumAsync(new ListObjectsArgs()
-            .WithBucket(_publicBucket)
-            .WithPrefix(Path.Join(PostFilesLocation, postId.ToString()))
-            .WithRecursive(false)
-        );
-
-        await foreach (var file in files)
+        foreach (var file in files)
         {
             try
             {
-                await minioClient.CopyObjectAsync(new CopyObjectArgs()
-                    .WithBucket(_privateBucket)
+                await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
+                    .WithBucket(_publicBucket)
                     .WithObject(file.Key)
-                    .WithCopyObjectSource(new CopySourceObjectArgs()
-                        .WithBucket(_publicBucket)
-                        .WithObject(file.Key))
                 );
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.ToString());
+            }
+        }
+
+        return false;
+    }
+
+    public async Task<bool> PrivatiseFiles(Guid postId)
+    {
+        await VerifyBucketsExist();
+        var files = await minioClient.ListObjectsEnumAsync(new ListObjectsArgs()
+            .WithBucket(_privateBucket)
+            .WithPrefix(Path.Join(PostFilesLocation, postId.ToString()))
+            .WithRecursive(true)
+        ).Where(x => !x.IsDir).ToArrayAsync();
+
+        foreach (var file in files)
+        {
+            try
+            {
                 await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
                     .WithBucket(_publicBucket)
                     .WithObject(file.Key)
@@ -159,7 +169,7 @@ public class FileRepository(
             .WithBucket(bucketName)
             .WithPrefix(Path.Join(PostFilesLocation, postId.ToString()))
             .WithRecursive(true)
-        );
+        ).Where(x => !x.IsDir);
 
         var objects = await files.Select(x => x.Key).ToListAsync();
 
@@ -201,7 +211,7 @@ public class FileRepository(
         if (_bucketExists) return;
         var listBucketsResponse = await minioClient.ListBucketsAsync();
 
-        var buckets = listBucketsResponse.Buckets.ToArray();
+        var buckets = listBucketsResponse?.Buckets?.ToArray() ?? [];
         await CreateBucketIfNotExists(buckets, _storageOptions.BucketPrefix + "post");
         await CreateBucketIfNotExists(buckets, _storageOptions.BucketPrefix + "post-public");
         _bucketExists = true;
