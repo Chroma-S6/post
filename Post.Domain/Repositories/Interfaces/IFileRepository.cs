@@ -7,6 +7,6 @@ public interface IFileRepository
     Task<IDictionary<string, Uri>?> GetPrivateFileUploadUrls(Guid postId, IEnumerable<string> filenames);
     Task<bool> PublishFiles(Guid postId);
     Task<bool> PrivatiseFiles(Guid postId);
-    Task DeleteFile(Guid postId, string filename);
+    Task<bool> DeleteFile(Guid postId, string filename);
     Task<bool> DeleteAllFiles(Guid postId);
 }

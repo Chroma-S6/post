@@ -194,16 +194,24 @@ public class FileRepository(
         return result.All(x => x);
     }
 
-    public async Task DeleteFile(Guid postId, string filename)
+    public async Task<bool> DeleteFile(Guid postId, string filename)
     {
         await VerifyBucketsExist();
 
-        await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
-            .WithBucket(_privateBucket)
-            .WithObject(Path.Join(PostFilesLocation, postId.ToString(), filename)));
-        await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
-            .WithBucket(_publicBucket)
-            .WithObject(Path.Join(PostFilesLocation, postId.ToString(), filename)));
+        try
+        {
+            await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
+                .WithBucket(_privateBucket)
+                .WithObject(Path.Join(PostFilesLocation, postId.ToString(), filename)));
+            await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
+                .WithBucket(_publicBucket)
+                .WithObject(Path.Join(PostFilesLocation, postId.ToString(), filename)));
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     private async Task VerifyBucketsExist()
