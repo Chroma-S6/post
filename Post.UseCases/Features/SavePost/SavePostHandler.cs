@@ -5,6 +5,7 @@ using MassTransit;
 using MediatR;
 using Post.Contract.Events;
 using Post.Domain.Entities;
+using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
 
 namespace Post.UseCases.Features.SavePost;
@@ -32,7 +33,7 @@ public class SavePostHandler(
 
         if (oldPost == null)
         {
-            var post = mapper.Map<PostEntity>(request);
+            var post = mapper.Map<PostWriteEntity>(request);
 
             post.OwnerUserId = userId!;
             post.Created = DateTime.UtcNow;

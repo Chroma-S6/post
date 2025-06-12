@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Moq;
 using Post.Domain.Entities;
+using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
 using Post.UseCases.Features.GetPosts;
 using Post.UseCases.Mappings;
@@ -31,7 +32,7 @@ public class GetPostsTests
         // Arrange
         var request = new GetPostsRequest(10, 0);
         _postRepositoryMock.Setup(x => x.GetPosts(It.IsAny<int>(), It.IsAny<int>()))
-            .ReturnsAsync(new List<PostEntity>());
+            .ReturnsAsync(new List<PostWriteEntity>());
 
         // Act
         var response = await _handler.Handle(request, CancellationToken.None);
@@ -45,7 +46,7 @@ public class GetPostsTests
     public async Task GetPosts_Success_ReturnsPosts()
     {
         // Arrange
-        var posts = new List<PostEntity>
+        var posts = new List<PostWriteEntity>
         {
             new()
             {
@@ -91,7 +92,7 @@ public class GetPostsTests
         var offset = 10;
 
         _postRepositoryMock.Setup(x => x.GetPosts(limit, offset))
-            .ReturnsAsync(new List<PostEntity>())
+            .ReturnsAsync(new List<PostWriteEntity>())
             .Verifiable();
 
         var request = new GetPostsRequest(limit, offset);

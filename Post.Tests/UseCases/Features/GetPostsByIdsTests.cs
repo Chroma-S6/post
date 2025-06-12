@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Moq;
 using Post.Domain.Entities;
+using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
 using Post.UseCases.Features.GetPostByIds;
 using Post.UseCases.Mappings;
@@ -31,7 +32,7 @@ public class GetPostsByIdsTests
         // Arrange
         var request = new GetPostsByIdsRequest(new List<Guid>());
         _postRepositoryMock.Setup(x => x.GetPostsByIds(It.IsAny<IEnumerable<Guid>>()))
-            .ReturnsAsync(new List<PostEntity>());
+            .ReturnsAsync(new List<PostWriteEntity>());
 
         // Act
         var response = await _handler.Handle(request, CancellationToken.None);
@@ -48,7 +49,7 @@ public class GetPostsByIdsTests
         var postId1 = Guid.NewGuid();
         var postId2 = Guid.NewGuid();
 
-        var posts = new List<PostEntity>
+        var posts = new List<PostWriteEntity>
         {
             new()
             {
@@ -93,7 +94,7 @@ public class GetPostsByIdsTests
         var postId1 = Guid.NewGuid();
         var postId2 = Guid.NewGuid();
 
-        var posts = new List<PostEntity>
+        var posts = new List<PostWriteEntity>
         {
             new()
             {

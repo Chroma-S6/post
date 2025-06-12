@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Post.Data.DbContext;
 using Post.Data.Dbo;
 using Post.Domain.Entities;
+using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
 
 namespace Post.Data.Repositories;
@@ -10,9 +11,9 @@ namespace Post.Data.Repositories;
 public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileRepository fileRepository)
     : IPostRepository
 {
-    public async Task<Guid?> CreatePost(PostEntity entity)
+    public async Task<Guid?> CreatePost(PostWriteEntity writeEntity)
     {
-        var dbo = mapper.Map<PostDbo>(entity);
+        var dbo = mapper.Map<PostDbo>(writeEntity);
 
         context.Posts.Add(dbo);
 
@@ -24,9 +25,9 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
         return dbo.Id;
     }
 
-    public async Task<bool> UpdatePost(PostEntity entity)
+    public async Task<bool> UpdatePost(PostWriteEntity writeEntity)
     {
-        var dbo = mapper.Map<PostDbo>(entity);
+        var dbo = mapper.Map<PostDbo>(writeEntity);
 
         context.Posts.Update(dbo);
 
@@ -61,37 +62,37 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
         return true;
     }
 
-    public async Task<PostEntity?> GetPostById(Guid id)
+    public async Task<PostWriteEntity?> GetPostById(Guid id)
     {
         var project = await context.Posts.Where(p => p.Id == id)
             .AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
-        return mapper.Map<PostEntity>(project);
+        return mapper.Map<PostWriteEntity>(project);
     }
 
-    public async Task<IEnumerable<PostEntity>> GetPostsByIds(IEnumerable<Guid> ids)
+    public async Task<IEnumerable<PostWriteEntity>> GetPostsByIds(IEnumerable<Guid> ids)
     {
         var posts = await context.Posts
             .Where(x => x.IsPublished)
             .Where(p => ids.Contains(p.Id))
-            .Select(x => mapper.Map<PostEntity>(x))
+            .Select(x => mapper.Map<PostWriteEntity>(x))
             .AsNoTracking()
             .ToListAsync();
 
-        return mapper.Map<IEnumerable<PostEntity>>(posts);
+        return mapper.Map<IEnumerable<PostWriteEntity>>(posts);
     }
 
-    public async Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset)
+    public async Task<IEnumerable<PostWriteEntity>> GetPosts(int limit, int offset)
     {
         return await context.Posts
             .Where(x => x.IsPublished)
             .Skip(offset)
             .Take(limit)
-            .Select(x => mapper.Map<PostEntity>(x))
+            .Select(x => mapper.Map<PostWriteEntity>(x))
             .AsNoTracking()
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<PostEntity>> GetUserPosts(string userId, int limit, int offset, bool unpublishedOnly)
+    public async Task<IEnumerable<PostWriteEntity>> GetUserPosts(string userId, int limit, int offset, bool unpublishedOnly)
     {
         IQueryable<PostDbo> query = context.Posts;
 
@@ -102,7 +103,7 @@ public class PostRepository(ApplicationDbContext context, IMapper mapper, IFileR
         return await query
             .Skip(offset)
             .Take(limit)
-            .Select(x => mapper.Map<PostEntity>(x))
+            .Select(x => mapper.Map<PostWriteEntity>(x))
             .AsNoTracking()
             .ToListAsync();
     }

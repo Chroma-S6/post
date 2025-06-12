@@ -4,6 +4,7 @@ using Common.Testing;
 using MassTransit;
 using Moq;
 using Post.Domain.Entities;
+using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
 using Post.UseCases.Features.DeletePost;
 using Post.UseCases.Mappings;
@@ -53,7 +54,7 @@ public class DeletePostTests
     {
         var request = new DeletePostRequest(Guid.NewGuid());
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(null));
+            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(null));
 
         var response = await _handler.Handle(request, CancellationToken.None);
 
@@ -65,13 +66,13 @@ public class DeletePostTests
     public async Task DeletePost_UserNotOwner_ReturnsNotFound()
     {
         var postId = Guid.NewGuid();
-        var post = new PostEntity
+        var post = new PostWriteEntity
         {
             Id = postId,
             OwnerUserId = "DifferentUserId"
         };
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(post));
+            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(post));
 
         var request = new DeletePostRequest(postId);
 
@@ -85,13 +86,13 @@ public class DeletePostTests
     public async Task DeletePost_DatabaseFailure_ReturnsServerError()
     {
         var postId = Guid.NewGuid();
-        var post = new PostEntity
+        var post = new PostWriteEntity
         {
             Id = postId,
             OwnerUserId = UserId
         };
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(post));
+            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(post));
         _postRepositoryMock.Setup(x => x.DeletePost(It.IsAny<Guid>()))
             .Returns<Guid>(_ => Task.FromResult(false));
 
@@ -107,13 +108,13 @@ public class DeletePostTests
     public async Task DeletePost_Success()
     {
         var postId = Guid.NewGuid();
-        var post = new PostEntity
+        var post = new PostWriteEntity
         {
             Id = postId,
             OwnerUserId = UserId
         };
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(post));
+            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(post));
 
         var request = new DeletePostRequest(postId);
 

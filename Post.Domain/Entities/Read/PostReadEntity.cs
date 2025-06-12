@@ -1,6 +1,6 @@
-﻿namespace Post.Domain.Entities;
+﻿namespace Post.Domain.Entities.Read;
 
-public class PostEntity
+public class PostReadEntity
 {
     public Guid Id { get; set; }
     public string? Caption { get; set; }

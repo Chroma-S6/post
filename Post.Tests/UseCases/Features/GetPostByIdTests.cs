@@ -2,6 +2,7 @@
 using Common;
 using Moq;
 using Post.Domain.Entities;
+using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
 using Post.UseCases.Features.GetPostById;
 using Post.UseCases.Mappings;
@@ -31,7 +32,7 @@ public class GetPostByIdTests
         // Arrange
         var request = new GetPostByIdRequest(Guid.NewGuid());
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(null));
+            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(null));
 
         // Act
         var response = await _handler.Handle(request, CancellationToken.None);
@@ -46,7 +47,7 @@ public class GetPostByIdTests
     {
         // Arrange
         var postId = Guid.NewGuid();
-        var post = new PostEntity
+        var post = new PostWriteEntity
         {
             Id = postId,
             Caption = "Test Content",
