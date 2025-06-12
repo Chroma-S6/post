@@ -2,8 +2,8 @@
 using Common;
 using Moq;
 using Post.Domain.Entities;
-using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.GetPostById;
 using Post.UseCases.Mappings;
 
@@ -12,7 +12,7 @@ namespace Post.Tests.UseCases.Features;
 public class GetPostByIdTests
 {
     private readonly GetPostByIdHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
+    private readonly Mock<IPostCommandRepository> _postRepositoryMock;
 
     public GetPostByIdTests()
     {
@@ -22,7 +22,7 @@ public class GetPostByIdTests
             cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         var mapper = new Mapper(config);
-        _postRepositoryMock = new Mock<IPostRepository>();
+        _postRepositoryMock = new Mock<IPostCommandRepository>();
         _handler = new GetPostByIdHandler(_postRepositoryMock.Object, mapper);
     }
 
@@ -32,7 +32,7 @@ public class GetPostByIdTests
         // Arrange
         var request = new GetPostByIdRequest(Guid.NewGuid());
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(null));
+            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(null));
 
         // Act
         var response = await _handler.Handle(request, CancellationToken.None);
@@ -47,7 +47,7 @@ public class GetPostByIdTests
     {
         // Arrange
         var postId = Guid.NewGuid();
-        var post = new PostWriteEntity
+        var post = new PostEntity
         {
             Id = postId,
             Caption = "Test Content",

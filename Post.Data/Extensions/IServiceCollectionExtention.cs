@@ -9,6 +9,7 @@ using Post.Data.Consumers;
 using Post.Data.DbContext;
 using Post.Data.Repositories;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 
 namespace Post.Data.Extensions;
 
@@ -17,7 +18,7 @@ public static class IServiceCollectionExtension
     public static IServiceCollection AddData(this IServiceCollection collection, IConfiguration configuration,
         bool isDevelopment)
     {
-        collection.AddTransient<IPostRepository, PostRepository>();
+        collection.AddTransient<IPostCommandRepository, PostCommandRepository>();
         collection.AddTransient<IFileRepository, FileRepository>();
         collection.Configure<PostgresOptions>(configuration.GetSection(PostgresOptions.Key));
         collection.Configure<StorageOptions>(configuration.GetSection(StorageOptions.Key));

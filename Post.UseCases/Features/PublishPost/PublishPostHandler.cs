@@ -6,12 +6,13 @@ using MediatR;
 using Post.Contract.Events;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.SavePost;
 
 namespace Post.UseCases.Features.PublishPost;
 
 public class SavePostHandler(
-    IPostRepository postRepository,
+    IPostCommandRepository postCommandRepository,
     IFileRepository fileRepository,
     IMapper mapper,
     IAuthenticationUtility authenticationUtility,
@@ -20,7 +21,7 @@ public class SavePostHandler(
 {
     public async Task<PublishPostResponse> Handle(PublishPostRequest request, CancellationToken cancellationToken)
     {
-        var post = await postRepository.GetPostById(request.Id);
+        var post = await postCommandRepository.GetPostById(request.Id);
 
         if (!authenticationUtility.TryGetUserId(out var userId))
             return new PublishPostResponse(FailureType.User, "No user found.");
@@ -49,7 +50,7 @@ public class SavePostHandler(
             post.MediaContent = [];
         }
 
-        if (!await postRepository.UpdatePost(post))
+        if (!await postCommandRepository.UpdatePost(post))
         {
             List<string> failureReasons = ["Database failure"];
             if (request.Publish)

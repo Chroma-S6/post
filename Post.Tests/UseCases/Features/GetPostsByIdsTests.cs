@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using Moq;
 using Post.Domain.Entities;
-using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.GetPostByIds;
 using Post.UseCases.Mappings;
 
@@ -12,7 +12,7 @@ public class GetPostsByIdsTests
 {
     private readonly GetProjectsByIdsHandler _handler;
     private readonly IMapper _mapper;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
+    private readonly Mock<IPostCommandRepository> _postRepositoryMock;
 
     public GetPostsByIdsTests()
     {
@@ -22,7 +22,7 @@ public class GetPostsByIdsTests
             cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         _mapper = new Mapper(config);
-        _postRepositoryMock = new Mock<IPostRepository>();
+        _postRepositoryMock = new Mock<IPostCommandRepository>();
         _handler = new GetProjectsByIdsHandler(_postRepositoryMock.Object, _mapper);
     }
 
@@ -32,7 +32,7 @@ public class GetPostsByIdsTests
         // Arrange
         var request = new GetPostsByIdsRequest(new List<Guid>());
         _postRepositoryMock.Setup(x => x.GetPostsByIds(It.IsAny<IEnumerable<Guid>>()))
-            .ReturnsAsync(new List<PostWriteEntity>());
+            .ReturnsAsync(new List<PostEntity>());
 
         // Act
         var response = await _handler.Handle(request, CancellationToken.None);
@@ -49,7 +49,7 @@ public class GetPostsByIdsTests
         var postId1 = Guid.NewGuid();
         var postId2 = Guid.NewGuid();
 
-        var posts = new List<PostWriteEntity>
+        var posts = new List<PostEntity>
         {
             new()
             {
@@ -94,7 +94,7 @@ public class GetPostsByIdsTests
         var postId1 = Guid.NewGuid();
         var postId2 = Guid.NewGuid();
 
-        var posts = new List<PostWriteEntity>
+        var posts = new List<PostEntity>
         {
             new()
             {

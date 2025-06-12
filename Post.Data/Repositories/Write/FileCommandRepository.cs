@@ -4,12 +4,11 @@ using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel;
 using Minio.DataModel.Args;
-using Minio.Exceptions;
-using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 
-namespace Post.Data.Repositories;
+namespace Post.Data.Repositories.Write;
 
-public class FileRepository(
+public class FileCommandRepository(
     IMinioClient minioClient,
     IOptions<StorageOptions> storageOptionsOptions,
     IHostEnvironment env) : IFileRepository

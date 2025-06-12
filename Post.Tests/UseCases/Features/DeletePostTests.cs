@@ -4,8 +4,8 @@ using Common.Testing;
 using MassTransit;
 using Moq;
 using Post.Domain.Entities;
-using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.DeletePost;
 using Post.UseCases.Mappings;
 
@@ -16,7 +16,7 @@ public class DeletePostTests
     private const string UserId = "RandomUserId";
     private readonly MockAuthenticationUtility _authenticationUtlity;
     private readonly DeletePostHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
+    private readonly Mock<IPostCommandRepository> _postRepositoryMock;
     private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public DeletePostTests()
@@ -28,7 +28,7 @@ public class DeletePostTests
         });
         var mapper = new Mapper(config);
         _authenticationUtlity = new MockAuthenticationUtility(UserId);
-        _postRepositoryMock = new Mock<IPostRepository>();
+        _postRepositoryMock = new Mock<IPostCommandRepository>();
         _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock.Setup(x => x.DeletePost(It.IsAny<Guid>()))
             .Returns<Guid>(_ => Task.FromResult(true));
@@ -54,7 +54,7 @@ public class DeletePostTests
     {
         var request = new DeletePostRequest(Guid.NewGuid());
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(null));
+            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(null));
 
         var response = await _handler.Handle(request, CancellationToken.None);
 
@@ -66,13 +66,13 @@ public class DeletePostTests
     public async Task DeletePost_UserNotOwner_ReturnsNotFound()
     {
         var postId = Guid.NewGuid();
-        var post = new PostWriteEntity
+        var post = new PostEntity
         {
             Id = postId,
             OwnerUserId = "DifferentUserId"
         };
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(post));
+            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(post));
 
         var request = new DeletePostRequest(postId);
 
@@ -86,13 +86,13 @@ public class DeletePostTests
     public async Task DeletePost_DatabaseFailure_ReturnsServerError()
     {
         var postId = Guid.NewGuid();
-        var post = new PostWriteEntity
+        var post = new PostEntity
         {
             Id = postId,
             OwnerUserId = UserId
         };
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(post));
+            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(post));
         _postRepositoryMock.Setup(x => x.DeletePost(It.IsAny<Guid>()))
             .Returns<Guid>(_ => Task.FromResult(false));
 
@@ -108,13 +108,13 @@ public class DeletePostTests
     public async Task DeletePost_Success()
     {
         var postId = Guid.NewGuid();
-        var post = new PostWriteEntity
+        var post = new PostEntity
         {
             Id = postId,
             OwnerUserId = UserId
         };
         _postRepositoryMock.Setup(x => x.GetPostById(It.IsAny<Guid>()))
-            .Returns<Guid>(_ => Task.FromResult<PostWriteEntity?>(post));
+            .Returns<Guid>(_ => Task.FromResult<PostEntity?>(post));
 
         var request = new DeletePostRequest(postId);
 

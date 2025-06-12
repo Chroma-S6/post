@@ -5,13 +5,13 @@ using MassTransit;
 using MediatR;
 using Post.Contract.Events;
 using Post.Domain.Entities;
-using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 
 namespace Post.UseCases.Features.SavePost;
 
 public class SavePostHandler(
-    IPostRepository postRepository,
+    IPostCommandRepository postCommandRepository,
     IMapper mapper,
     IAuthenticationUtility authenticationUtility,
     IPublishEndpoint publishEndpoint)
@@ -19,7 +19,7 @@ public class SavePostHandler(
 {
     public async Task<SavePostResponse> Handle(SavePostRequest request, CancellationToken cancellationToken)
     {
-        var oldPost = request.Id != null ? await postRepository.GetPostById(request.Id.Value) : null;
+        var oldPost = request.Id != null ? await postCommandRepository.GetPostById(request.Id.Value) : null;
 
         if (!authenticationUtility.TryGetUserId(out var userId))
             return new SavePostResponse(FailureType.User, "No user found.");
@@ -33,12 +33,12 @@ public class SavePostHandler(
 
         if (oldPost == null)
         {
-            var post = mapper.Map<PostWriteEntity>(request);
+            var post = mapper.Map<PostEntity>(request);
 
             post.OwnerUserId = userId!;
             post.Created = DateTime.UtcNow;
 
-            var postId = await postRepository.CreatePost(post);
+            var postId = await postCommandRepository.CreatePost(post);
 
             if (postId == null)
                 return new SavePostResponse(FailureType.Server,
@@ -49,7 +49,7 @@ public class SavePostHandler(
         }
         else
         {
-            if (!await postRepository.UpdatePostCaption(request.Id!.Value, request.Caption))
+            if (!await postCommandRepository.UpdatePostCaption(request.Id!.Value, request.Caption))
                 return new SavePostResponse(FailureType.Server,
                     "Database failure");
 

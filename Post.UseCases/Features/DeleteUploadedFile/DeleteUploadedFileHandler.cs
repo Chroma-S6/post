@@ -5,11 +5,12 @@ using MassTransit;
 using MediatR;
 using Post.Contract.Events;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 
 namespace Post.UseCases.Features.DeleteUploadedFile;
 
 public class DeleteUploadedFileHandler(
-    IPostRepository postRepository,
+    IPostCommandRepository postCommandRepository,
     IFileRepository fileRepository,
     IMapper mapper,
     IAuthenticationUtility authenticationUtility,
@@ -18,7 +19,7 @@ public class DeleteUploadedFileHandler(
 {
     public async Task<DeleteUploadedFileResponse> Handle(DeleteUploadedFileRequest request, CancellationToken cancellationToken)
     {
-        var post = await postRepository.GetPostById(request.Id);
+        var post = await postCommandRepository.GetPostById(request.Id);
 
         if (!authenticationUtility.TryGetUserId(out var userId))
             return new DeleteUploadedFileResponse(FailureType.User, "No user found.");

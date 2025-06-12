@@ -2,11 +2,12 @@
 using Common.Authentication;
 using MediatR;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 
 namespace Post.UseCases.Features.RequestUploadPost;
 
 public class RequestUploadPostHandler(
-    IPostRepository postRepository,
+    IPostCommandRepository postCommandRepository,
     IFileRepository fileStorageRepository,
     IAuthenticationUtility authenticationUtility)
     : IRequestHandler<RequestUploadPostRequest, RequestUploadPostResponse>
@@ -19,7 +20,7 @@ public class RequestUploadPostHandler(
             return new RequestUploadPostResponse(FailureType.User, "User not found or unauthorized.");
 
         // Retrieve the post from the database
-        var post = await postRepository.GetPostById(request.Id);
+        var post = await postCommandRepository.GetPostById(request.Id);
         if (post == null || post.OwnerUserId != userId)
             return new RequestUploadPostResponse(FailureType.User, "Post not found.");
 

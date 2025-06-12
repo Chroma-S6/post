@@ -4,8 +4,8 @@ using Common.Testing;
 using MassTransit;
 using Moq;
 using Post.Domain.Entities;
-using Post.Domain.Entities.Write;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.SavePost;
 using Post.UseCases.Mappings;
 
@@ -16,7 +16,7 @@ public class SavePostTests
     private const string UserId = "RandomUserId";
     private readonly MockAuthenticationUtility _authenticationUtility;
     private readonly SavePostHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
+    private readonly Mock<IPostCommandRepository> _postRepositoryMock;
     private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public SavePostTests()
@@ -28,10 +28,10 @@ public class SavePostTests
         });
         var mapper = new Mapper(config);
         _authenticationUtility = new MockAuthenticationUtility(UserId);
-        _postRepositoryMock = new Mock<IPostRepository>();
+        _postRepositoryMock = new Mock<IPostCommandRepository>();
         _publishEndpointMock = new Mock<IPublishEndpoint>();
-        _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostWriteEntity>()))
-            .Returns<PostWriteEntity>(_ => Task.FromResult<Guid?>(Guid.NewGuid()));
+        _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
+            .Returns<PostEntity>(_ => Task.FromResult<Guid?>(Guid.NewGuid()));
         _handler = new SavePostHandler(_postRepositoryMock.Object, mapper, _authenticationUtility,
             _publishEndpointMock.Object);
     }
@@ -52,8 +52,8 @@ public class SavePostTests
     [Fact]
     public async Task SavePost_DatabaseFailure_ReturnsServerError()
     {
-        _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostWriteEntity>()))
-            .Returns<PostWriteEntity>(_ => Task.FromResult<Guid?>(null));
+        _postRepositoryMock.Setup(x => x.CreatePost(It.IsAny<PostEntity>()))
+            .Returns<PostEntity>(_ => Task.FromResult<Guid?>(null));
         var request = new SavePostRequest(Guid.NewGuid(), "Random Text");
 
         var response = await _handler.Handle(request, CancellationToken.None);
