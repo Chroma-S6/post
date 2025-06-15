@@ -47,6 +47,9 @@ public static class IServiceCollectionExtension
             .WithSSL(!isDevelopment)
             .Build());
 
-        return collection.AddDbContext<ApplicationDbContext>();
+        collection.AddDbContext<ApplicationDbContext>();
+        collection.AddDbContext<ApplicationReadDbContext>();
+
+        return collection;
     }
 }

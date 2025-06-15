@@ -6,7 +6,7 @@ using Post.Data.Dbo;
 namespace Post.Data.DbContext;
 
 public class ApplicationReadDbContext(
-    DbContextOptions<ApplicationDbContext> options,
+    DbContextOptions<ApplicationReadDbContext> options,
     IOptions<PostgresOptions> settings)
     : Microsoft.EntityFrameworkCore.DbContext(options)
 {
