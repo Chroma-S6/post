@@ -1,14 +1,9 @@
 ﻿using Post.Domain.Entities;
 
-namespace Post.Domain.Repositories.Interfaces;
+namespace Post.Domain.Repositories.Interfaces.Read;
 
-public interface IPostRepository
+public interface IPostQueryRepository
 {
-    Task<Guid?> CreatePost(PostEntity entity);
-    Task<bool> UpdatePost(PostEntity entity);
-    Task<bool> UpdatePostCaption(Guid postId, string caption);
-    Task<bool> DeletePost(Guid id);
-    Task<bool> DeleteUserPosts(string userId);
     Task<PostEntity?> GetPostById(Guid id);
     Task<IEnumerable<PostEntity>> GetPostsByIds(IEnumerable<Guid> ids);
     Task<IEnumerable<PostEntity>> GetPosts(int limit, int offset);

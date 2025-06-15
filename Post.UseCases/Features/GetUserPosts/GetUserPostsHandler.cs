@@ -3,12 +3,14 @@ using Common;
 using Common.Authentication;
 using MediatR;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Read;
+using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Common;
 
 namespace Post.UseCases.Features.GetUserPosts;
 
 public class GetUserPostsHandler(
-    IPostRepository postRepository,
+    IPostQueryRepository postQueryRepository,
     IMapper mapper,
     IAuthenticationUtility authenticationUtility)
     : IRequestHandler<GetUserPostsRequest, GetUserPostsResponse>
@@ -19,7 +21,7 @@ public class GetUserPostsHandler(
         if (!authenticationUtility.TryGetUserId(out var userId))
             return new GetUserPostsResponse(FailureType.User, "User not found or unauthorized.");
 
-        var entities = await postRepository.GetUserPosts(userId!, request.Limit, request.Offset, request.UnpublishedOnly);
+        var entities = await postQueryRepository.GetUserPosts(userId!, request.Limit, request.Offset, request.UnpublishedOnly);
 
         var response = mapper.Map<IEnumerable<GetPostResponse>>(entities);
 

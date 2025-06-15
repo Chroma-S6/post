@@ -4,15 +4,15 @@ using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel;
 using Minio.DataModel.Args;
-using Minio.Exceptions;
-using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Read;
+using Post.Domain.Repositories.Interfaces.Write;
 
-namespace Post.Data.Repositories;
+namespace Post.Data.Repositories.Read;
 
-public class FileRepository(
+public class FileQueryRepository(
     IMinioClient minioClient,
     IOptions<StorageOptions> storageOptionsOptions,
-    IHostEnvironment env) : IFileRepository
+    IHostEnvironment env) : IFileQueryRepository
 {
     private static bool _bucketExists;
     private readonly StorageOptions _storageOptions = storageOptionsOptions!.Value;
@@ -133,85 +133,6 @@ public class FileRepository(
         }
 
         return false;
-    }
-
-    public async Task<bool> PrivatiseFiles(Guid postId)
-    {
-        await VerifyBucketsExist();
-        var files = await minioClient.ListObjectsEnumAsync(new ListObjectsArgs()
-            .WithBucket(_privateBucket)
-            .WithPrefix(Path.Join(PostFilesLocation, postId.ToString()))
-            .WithRecursive(true)
-        ).Where(x => !x.IsDir).ToArrayAsync();
-
-        foreach (var file in files)
-        {
-            try
-            {
-                await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
-                    .WithBucket(_publicBucket)
-                    .WithObject(file.Key)
-                );
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private async Task<bool> DeleteAllFilesOfPostInBucket(Guid postId, string bucketName)
-    {
-        await VerifyBucketsExist();
-        var files = minioClient.ListObjectsEnumAsync(new ListObjectsArgs()
-            .WithBucket(bucketName)
-            .WithPrefix(Path.Join(PostFilesLocation, postId.ToString()))
-            .WithRecursive(true)
-        ).Where(x => !x.IsDir);
-
-        var objects = await files.Select(x => x.Key).ToListAsync();
-
-        if (objects.Count == 0) return true;
-
-        var errors = await minioClient.RemoveObjectsAsync(new RemoveObjectsArgs()
-            .WithBucket(bucketName)
-            .WithObjects(objects));
-
-        return errors.Count == 0;
-    }
-
-    public async Task<bool> DeleteAllFiles(Guid postId)
-    {
-        await VerifyBucketsExist();
-
-        var result = await Task.WhenAll([
-            DeleteAllFilesOfPostInBucket(postId, _privateBucket),
-            DeleteAllFilesOfPostInBucket(postId, _publicBucket)
-        ]);
-
-        return result.All(x => x);
-    }
-
-    public async Task<bool> DeleteFile(Guid postId, string filename)
-    {
-        await VerifyBucketsExist();
-
-        try
-        {
-            await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
-                .WithBucket(_privateBucket)
-                .WithObject(Path.Join(PostFilesLocation, postId.ToString(), filename)));
-            await minioClient.RemoveObjectAsync(new RemoveObjectArgs()
-                .WithBucket(_publicBucket)
-                .WithObject(Path.Join(PostFilesLocation, postId.ToString(), filename)));
-            return true;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
     }
 
     private async Task VerifyBucketsExist()

@@ -5,6 +5,7 @@ using MassTransit;
 using Moq;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.DeletePost;
 using Post.UseCases.Mappings;
 
@@ -15,7 +16,7 @@ public class DeletePostTests
     private const string UserId = "RandomUserId";
     private readonly MockAuthenticationUtility _authenticationUtlity;
     private readonly DeletePostHandler _handler;
-    private readonly Mock<IPostRepository> _postRepositoryMock;
+    private readonly Mock<IPostCommandRepository> _postRepositoryMock;
     private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     public DeletePostTests()
@@ -27,7 +28,7 @@ public class DeletePostTests
         });
         var mapper = new Mapper(config);
         _authenticationUtlity = new MockAuthenticationUtility(UserId);
-        _postRepositoryMock = new Mock<IPostRepository>();
+        _postRepositoryMock = new Mock<IPostCommandRepository>();
         _publishEndpointMock = new Mock<IPublishEndpoint>();
         _postRepositoryMock.Setup(x => x.DeletePost(It.IsAny<Guid>()))
             .Returns<Guid>(_ => Task.FromResult(true));

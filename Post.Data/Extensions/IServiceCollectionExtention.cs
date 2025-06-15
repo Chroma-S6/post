@@ -8,7 +8,11 @@ using Minio;
 using Post.Data.Consumers;
 using Post.Data.DbContext;
 using Post.Data.Repositories;
+using Post.Data.Repositories.Read;
+using Post.Data.Repositories.Write;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Read;
+using Post.Domain.Repositories.Interfaces.Write;
 
 namespace Post.Data.Extensions;
 
@@ -17,8 +21,10 @@ public static class IServiceCollectionExtension
     public static IServiceCollection AddData(this IServiceCollection collection, IConfiguration configuration,
         bool isDevelopment)
     {
-        collection.AddTransient<IPostRepository, PostRepository>();
-        collection.AddTransient<IFileRepository, FileRepository>();
+        collection.AddTransient<IPostCommandRepository, PostCommandRepository>();
+        collection.AddTransient<IPostQueryRepository, PostQueryRepository>();
+        collection.AddTransient<IFileCommandRepository, FileCommandRepository>();
+        collection.AddTransient<IFileQueryRepository, FileQueryRepository>();
         collection.Configure<PostgresOptions>(configuration.GetSection(PostgresOptions.Key));
         collection.Configure<StorageOptions>(configuration.GetSection(StorageOptions.Key));
 

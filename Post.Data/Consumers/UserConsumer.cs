@@ -2,17 +2,18 @@
 using Post.Contract.Events;
 using Post.Data.DbContext;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Write;
 using Profile.Contract.Events;
 
 namespace Post.Data.Consumers;
 
-public class UserConsumer(IPostRepository postRepository) : IConsumer<UserToBeDeleted>
+public class UserConsumer(IPostCommandRepository postCommandRepository) : IConsumer<UserToBeDeleted>
 {
     public async Task Consume(ConsumeContext<UserToBeDeleted> context)
     {
         var message = context.Message;
 
-        var success = await postRepository.DeleteUserPosts(message.Id);
+        var success = await postCommandRepository.DeleteUserPosts(message.Id);
 
         if (!success) throw new ApplicationException("Failed to remove all posts of user.");
 
