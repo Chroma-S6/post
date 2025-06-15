@@ -11,7 +11,7 @@ namespace Post.Data.Repositories.Write;
 public class FileCommandRepository(
     IMinioClient minioClient,
     IOptions<StorageOptions> storageOptionsOptions,
-    IHostEnvironment env) : IFileRepository
+    IHostEnvironment env) : IFileCommandRepository
 {
     private static bool _bucketExists;
     private readonly StorageOptions _storageOptions = storageOptionsOptions!.Value;

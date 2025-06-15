@@ -4,6 +4,7 @@ namespace Post.Domain.Repositories.Interfaces.Write;
 
 public interface IPostCommandRepository
 {
+    Task<PostEntity?> GetPostById(Guid id);
     Task<Guid?> CreatePost(PostEntity entity);
     Task<bool> UpdatePost(PostEntity entity);
     Task<bool> UpdatePostCaption(Guid postId, string caption);

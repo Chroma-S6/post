@@ -11,7 +11,7 @@ namespace Post.UseCases.Features.DeleteUploadedFile;
 
 public class DeleteUploadedFileHandler(
     IPostCommandRepository postCommandRepository,
-    IFileRepository fileRepository,
+    IFileCommandRepository fileCommandRepository,
     IMapper mapper,
     IAuthenticationUtility authenticationUtility,
     IPublishEndpoint publishEndpoint)
@@ -29,7 +29,7 @@ public class DeleteUploadedFileHandler(
             return new DeleteUploadedFileResponse(FailureType.User, "Post not found.");
         }
 
-        if (!await fileRepository.DeleteFile(request.Id, request.Filename))
+        if (!await fileCommandRepository.DeleteFile(request.Id, request.Filename))
         {
             return new DeleteUploadedFileResponse(FailureType.User, "File storage error");
         }

@@ -5,7 +5,9 @@ using Post.Data.Dbo;
 
 namespace Post.Data.DbContext;
 
-public class ApplicationReadDbContext(DbContextOptions<ApplicationDbContext> options, IOptions<PostgresOptions> settings)
+public class ApplicationReadDbContext(
+    DbContextOptions<ApplicationDbContext> options,
+    IOptions<PostgresOptions> settings)
     : Microsoft.EntityFrameworkCore.DbContext(options)
 {
     public DbSet<PostDbo> Posts { get; set; }
@@ -23,6 +25,7 @@ public class ApplicationReadDbContext(DbContextOptions<ApplicationDbContext> opt
     {
         optionsBuilder
             .UseNpgsql(
-                $"Host={settings.Value.Host};Port={settings.Value.Port};Database={settings.Value.DatabaseName};Username={settings.Value.Username};Password={settings.Value.Password};");
+                $"Host={settings.Value.ReadHost ?? settings.Value.Host};Port={settings.Value.ReadPort ?? settings.Value.Port};Database={settings.Value.DatabaseName};Username={settings.Value.Username};Password={settings.Value.Password};")
+            .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
     }
 }

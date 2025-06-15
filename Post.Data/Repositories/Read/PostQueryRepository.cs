@@ -8,7 +8,7 @@ using Post.Domain.Repositories.Interfaces.Write;
 
 namespace Post.Data.Repositories.Read;
 
-public class PostQueryRepository(ApplicationDbContext context, IMapper mapper, IFileRepository fileRepository)
+public class PostQueryRepository(ApplicationReadDbContext context, IMapper mapper, IFileCommandRepository fileCommandRepository)
     : IPostQueryRepository
 {
     public async Task<PostEntity?> GetPostById(Guid id)

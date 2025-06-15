@@ -7,9 +7,15 @@ using Post.Domain.Repositories.Interfaces.Write;
 
 namespace Post.Data.Repositories.Write;
 
-public class PostCommandCommandRepository(ApplicationDbContext context, IMapper mapper, IFileRepository fileRepository)
+public class PostCommandRepository(ApplicationDbContext context, IMapper mapper, IFileCommandRepository fileCommandRepository)
     : IPostCommandRepository
 {
+    public async Task<PostEntity?> GetPostById(Guid id)
+    {
+        var project = await context.Posts.Where(p => p.Id == id)
+            .AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        return mapper.Map<PostEntity>(project);
+    }
     public async Task<Guid?> CreatePost(PostEntity entity)
     {
         var dbo = mapper.Map<PostDbo>(entity);
@@ -41,7 +47,7 @@ public class PostCommandCommandRepository(ApplicationDbContext context, IMapper 
 
     public async Task<bool> DeletePost(Guid id)
     {
-        return await fileRepository.DeleteAllFiles(id) &&
+        return await fileCommandRepository.DeleteAllFiles(id) &&
                await context.Posts.Where(x => x.Id == id).ExecuteDeleteAsync() == 1;
     }
 
@@ -51,7 +57,7 @@ public class PostCommandCommandRepository(ApplicationDbContext context, IMapper 
 
         foreach (var postDbo in query)
         {
-            if (!await fileRepository.DeleteAllFiles(postDbo.Id))
+            if (!await fileCommandRepository.DeleteAllFiles(postDbo.Id))
             {
                 return false;
             }

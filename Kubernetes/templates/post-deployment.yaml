@@ -23,10 +23,9 @@ spec:
               protocol: TCP
           env:
             - name: Postgres__Host
-              valueFrom:
-                secretKeyRef:
-                  name: post-postgres-cluster-{{ .Values.nameSuffix }}-app
-                  key: host
+              value: post-postgres-cluster-{{ .Values.nameSuffix }}-rw
+            - name: Postgres__ReadHost
+              value: post-postgres-cluster-{{ .Values.nameSuffix }}-r
             - name: Postgres__Port
               valueFrom:
                 secretKeyRef:
