@@ -3,6 +3,7 @@ using Common;
 using Moq;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Read;
 using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.GetPostById;
 using Post.UseCases.Mappings;
@@ -12,7 +13,7 @@ namespace Post.Tests.UseCases.Features;
 public class GetPostByIdTests
 {
     private readonly GetPostByIdHandler _handler;
-    private readonly Mock<IPostCommandRepository> _postRepositoryMock;
+    private readonly Mock<IPostQueryRepository> _postRepositoryMock;
 
     public GetPostByIdTests()
     {
@@ -22,7 +23,7 @@ public class GetPostByIdTests
             cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         var mapper = new Mapper(config);
-        _postRepositoryMock = new Mock<IPostCommandRepository>();
+        _postRepositoryMock = new Mock<IPostQueryRepository>();
         _handler = new GetPostByIdHandler(_postRepositoryMock.Object, mapper);
     }
 

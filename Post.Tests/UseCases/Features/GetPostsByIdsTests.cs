@@ -2,6 +2,7 @@
 using Moq;
 using Post.Domain.Entities;
 using Post.Domain.Repositories.Interfaces;
+using Post.Domain.Repositories.Interfaces.Read;
 using Post.Domain.Repositories.Interfaces.Write;
 using Post.UseCases.Features.GetPostByIds;
 using Post.UseCases.Mappings;
@@ -12,7 +13,7 @@ public class GetPostsByIdsTests
 {
     private readonly GetProjectsByIdsHandler _handler;
     private readonly IMapper _mapper;
-    private readonly Mock<IPostCommandRepository> _postRepositoryMock;
+    private readonly Mock<IPostQueryRepository> _postRepositoryMock;
 
     public GetPostsByIdsTests()
     {
@@ -22,7 +23,7 @@ public class GetPostsByIdsTests
             cfg.AddProfile<Data.Mappings.PostMapping>();
         });
         _mapper = new Mapper(config);
-        _postRepositoryMock = new Mock<IPostCommandRepository>();
+        _postRepositoryMock = new Mock<IPostQueryRepository>();
         _handler = new GetProjectsByIdsHandler(_postRepositoryMock.Object, _mapper);
     }
 
