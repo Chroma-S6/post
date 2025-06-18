@@ -7,7 +7,7 @@ using Profile.Contract.Events;
 
 namespace Post.Data.Consumers;
 
-public class UserConsumer(IPostCommandRepository postCommandRepository) : IConsumer<UserToBeDeleted>
+public class PostUserConsumer(IPostCommandRepository postCommandRepository) : IConsumer<UserToBeDeleted>
 {
     public async Task Consume(ConsumeContext<UserToBeDeleted> context)
     {

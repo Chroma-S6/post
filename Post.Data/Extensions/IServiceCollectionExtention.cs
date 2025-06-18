@@ -31,7 +31,7 @@ public static class IServiceCollectionExtension
         collection.AddMessaging(configuration, x =>
         {
             x.AddConfigureEndpointsCallback((_, _, cfg) => { cfg.UseMessageRetry(r => r.Immediate(5)); });
-            x.AddConsumer<UserConsumer>();
+            x.AddConsumer<PostUserConsumer>();
         });
 
         var storageOptions = configuration.GetSection(StorageOptions.Key).Get<StorageOptions>();
